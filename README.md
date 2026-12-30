@@ -9,7 +9,8 @@
 - **Sổ nhiệm vụ:** ghi đủ 5 yếu tố (chủ trì, nội dung, phối hợp, thời hạn, sản phẩm), lọc, xuất Excel dạng sổ theo bộ lọc đang chọn.
 - **Lịch báo cáo:** 12 tháng tới; bấm "Đã nộp" để chuyển sang kỳ sau.
 - **Thống kê:** biểu đồ nhiệm vụ theo tình trạng, theo tháng, theo cơ quan chủ trì, theo lĩnh vực; lịch báo cáo; thiết bị. Bấm vào biểu đồ để xem danh sách chi tiết và xuất ra Excel.
-- **Thiết bị:** sổ theo dõi trang thiết bị (máy tính, máy in, máy scan, màn hình, bàn ghế, tủ, thiết bị hội nghị trực tuyến, loa, micro, âm ly, bục, tượng, tivi, máy chiếu, màn chiếu…) với vị trí, người dùng, số lượng, tình trạng, bảo hành.
+- **Quản lý trang thiết bị:** sổ theo dõi trang thiết bị (máy tính, máy in, máy scan, màn hình, bàn ghế, tủ, thiết bị hội nghị trực tuyến, loa, micro, âm ly, bục, tượng, tivi, máy chiếu, màn chiếu…) với người dùng, số lượng, bảo hành. Hiện trạng (đang sử dụng tại đâu, đang lưu kho, chờ thanh lý, đã thanh lý) và tình trạng (hoạt động tốt, hỏng, đang sửa chữa, cần thay thế, đã thay thế) ghi riêng; có ngày và nội dung sửa chữa, thay thế gần nhất. Dữ liệu cũ tự tách sang hai ô này. Có thẻ **Phần mềm máy tính** (tên, phiên bản, máy cài đặt, người dùng, bản quyền, ngày hết hạn, tình trạng).
+- **Quản lý thiết bị Mật:** loại (USB, eToken, máy tính, máy scan, máy in, switch, thiết bị khác), người sử dụng, phòng, ban, ngày bàn giao, người bàn giao, số biên bản, ngày thu hồi; xuất Excel, PDF. Sổ này chỉ lưu trên trình duyệt của máy đang dùng, không đồng bộ Drive, không nằm trong bản sao lưu chung; có nút sao lưu và khôi phục riêng. Dữ liệu không được mã hóa.
 - **Tham mưu:** quy trình 5 bước, danh mục 9 lĩnh vực.
 - **Danh bạ:** số điện thoại, thư điện tử của lãnh đạo, cơ quan, chi bộ theo nhóm; bấm số để gọi; xuất Excel. Danh bạ chỉ lưu trên trình duyệt, không hiện công khai.
 - **Văn bản:** sổ theo dõi văn bản đến, đi, nội bộ (số hiệu, ngày, trích yếu, cơ quan ban hành, đơn vị chủ trì, hạn, tình trạng); gắn tệp, xem trước tệp ngay trên trang; nhập danh sách từ Excel/CSV; tạo nhiệm vụ từ văn bản; xuất Excel, PDF. Không ghi văn bản mật.
@@ -42,7 +43,7 @@ Mục Danh bạ có nút "Tải tệp mẫu" (Excel cùng cột với bản xu�
 
 ## Nhập thiết bị từ Excel
 
-Mục Thiết bị có nút "Nhập từ Excel": chọn tệp .xlsx hoặc .csv có dòng tiêu đề, hoặc chép bảng từ Excel rồi dán vào. Phần mềm nhận các cột như Loại (hoặc Mã thiết bị ghi loại), Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú; tự đổi lại ngày bị Excel đảo ngày và tháng khi có căn cứ; hiện bảng để kiểm tra trước khi thêm. Dòng có cột ID trùng với thiết bị đã có thì được cập nhật, không thêm trùng. Tệp chỉ đọc trong trình duyệt, không gửi đi đâu.
+Mục Quản lý trang thiết bị có nút "Nhập từ Excel": chọn tệp .xlsx hoặc .csv có dòng tiêu đề, hoặc chép bảng từ Excel rồi dán vào. Phần mềm nhận các cột như Loại (hoặc Mã thiết bị ghi loại), Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Hiện trạng, Tình trạng, Ngày kiểm tra, Ghi chú; tự đổi lại ngày bị Excel đảo ngày và tháng khi có căn cứ; hiện bảng để kiểm tra trước khi thêm. Dòng có cột ID trùng với thiết bị đã có thì được cập nhật, không thêm trùng. Tệp chỉ đọc trong trình duyệt, không gửi đi đâu.
 
 ## Danh mục tham mưu cá nhân
 

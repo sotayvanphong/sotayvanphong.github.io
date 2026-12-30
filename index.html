@@ -104,7 +104,7 @@ dialog h2{font-size:22px;margin-bottom:14px;color:var(--blue)}
 .fg .w{grid-column:1/-1}
 .err{color:var(--red);font-size:14px;min-height:20px;margin:10px 0 0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.acts .sp{flex:1}
+.acts .sp{flex:1}.acts[hidden]{display:none}
 .hint{font-size:13px;color:var(--mut);margin:12px 0 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;display:none;z-index:9;max-width:92vw}
 #toast.on{display:block}
@@ -190,6 +190,7 @@ body.locked .top,body.locked .shell,body.locked #banner,body.locked main{display
 .shell{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 60px)}
 .side{background:#1f2b3a;color:#e9edf2;padding:10px 0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
 .side a{display:flex;align-items:center;gap:12px;padding:11px 16px;color:#e9edf2;text-decoration:none;font-size:15px;border-left:4px solid transparent;white-space:nowrap}
+.side a span{white-space:normal;line-height:1.3}
 .side a:hover{background:rgba(255,255,255,.08)}
 .side a[aria-current]{background:rgba(255,255,255,.12);border-left-color:#e3242b;color:#fff;font-weight:600}
 body.nav-mini .shell{grid-template-columns:60px minmax(0,1fr)}
@@ -310,7 +311,8 @@ a.tep-dl{text-decoration:none}
     <a href="#lich-bao-cao" title="Lịch báo cáo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><path d="M14 3l5 5h-5z"/><circle cx="17" cy="17" r="4"/><path d="M17 15v2l1.5 1"/></svg><span>Lịch báo cáo</span></a>
     <a href="#tham-muu" title="Tham mưu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Tham mưu</span></a>
     <a href="#thong-ke" title="Thống kê"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Thống kê</span></a>
-    <a href="#thiet-bi" title="Thiết bị"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Thiết bị</span></a>
+    <a href="#thiet-bi" title="Quản lý trang thiết bị"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Quản lý trang thiết bị</span></a>
+    <a href="#thiet-bi-mat" title="Quản lý thiết bị Mật"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg><span>Quản lý thiết bị Mật</span></a>
     <a href="#danh-ba" title="Danh bạ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M5 3v18M3 7h4M3 12h4M3 17h4"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg><span>Danh bạ</span></a>
     <a href="#so-dien-thoai" title="Số điện thoại cá nhân"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M11 18h2"/></svg><span>Số điện thoại cá nhân</span></a>
     <a href="#ghi-chu" title="Ghi chú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/></svg><span>Ghi chú</span></a>
@@ -456,30 +458,87 @@ a.tep-dl{text-decoration:none}
 </section>
 
 <section class="view" id="v-thiet-bi">
+  <div class="seg" id="tb-tab" style="margin-bottom:16px"><button type="button" data-tb="dev" aria-pressed="true">Thiết bị</button><button type="button" data-tb="sw" aria-pressed="false">Phần mềm máy tính</button></div>
+  <div id="tb-dev">
   <div class="kpis">
     <div class="kpi"><b id="kd-all">0</b><span>Thiết bị đang quản lý (chiếc)</span></div>
-    <div class="kpi blue"><b id="kd-ok">0</b><span>Đang dùng tốt</span></div>
-    <div class="kpi red"><b id="kd-bad">0</b><span>Hỏng hoặc đang sửa</span></div>
-    <div class="kpi"><b id="kd-kho">0</b><span>Trong kho</span></div>
-    <div class="kpi"><b id="kd-tl">0</b><span>Chờ thanh lý</span></div>
+    <div class="kpi blue"><b id="kd-dung">0</b><span>Đang sử dụng</span></div>
+    <div class="kpi"><b id="kd-kho">0</b><span>Đang lưu kho</span></div>
+    <div class="kpi red"><b id="kd-bad">0</b><span>Hỏng hoặc đang sửa chữa</span></div>
+    <div class="kpi red"><b id="kd-thay">0</b><span>Cần thay thế</span></div>
+    <div class="kpi"><b id="kd-cho">0</b><span>Chờ thanh lý</span></div>
+    <div class="kpi"><b id="kd-tl">0</b><span>Đã thanh lý</span></div>
   </div>
   <div class="chips" id="d-sum" style="margin-top:16px"></div>
   <div class="tools">
     <div class="f"><label for="dq">Tìm</label><input id="dq" type="search" placeholder="Tên, serial, vị trí, người dùng"></div>
     <div class="f"><label for="dl">Loại</label><select id="dl"></select></div>
+    <div class="f"><label for="dh">Hiện trạng</label><select id="dh"></select></div>
     <div class="f"><label for="ds">Tình trạng</label><select id="ds"></select></div>
-    <div class="f"><label for="dv">Vị trí</label><select id="dv"><option value="">Tất cả</option></select></div>
+    <div class="f"><label for="dv">Nơi dùng, nơi lưu</label><select id="dv"><option value="">Tất cả</option></select></div>
     <button class="pri" id="addD">Thêm thiết bị</button>
     <button id="xD">Xuất Excel dạng sổ</button>
     <button id="impD">Nhập từ Excel</button>
   </div>
   <div id="d-empty"></div>
   <table class="stack" id="d-table">
-    <thead><tr><th>Mã</th><th>Loại, tên</th><th>Vị trí, người dùng</th><th>SL</th><th>Tình trạng</th></tr></thead>
+    <thead><tr><th>Mã</th><th>Loại, tên</th><th>Người sử dụng</th><th>SL</th><th>Hiện trạng</th><th>Tình trạng</th></tr></thead>
     <tbody id="d-body"></tbody>
   </table>
   <p class="hint" id="d-count"></p>
-  <p class="hint">Thiết bị cơ yếu, chứng thư số chỉ ghi tên loại và nơi đặt. Không ghi mã khóa, mật khẩu hay thông tin cấu hình bảo mật.</p>
+  <p class="hint">Thiết bị dùng cho công tác bảo mật ghi ở mục <a href="#thiet-bi-mat">Quản lý thiết bị Mật</a>. Không ghi mã khóa, mật khẩu hay thông tin cấu hình bảo mật.</p>
+  </div>
+  <div id="tb-sw" hidden>
+    <div class="kpis">
+      <div class="kpi"><b id="ks-all">0</b><span>Phần mềm đang theo dõi</span></div>
+      <div class="kpi blue"><b id="ks-ok">0</b><span>Đang sử dụng</span></div>
+      <div class="kpi red"><b id="ks-up">0</b><span>Cần cập nhật, nâng cấp</span></div>
+      <div class="kpi red"><b id="ks-exp">0</b><span>Hết hạn hoặc còn dưới 30 ngày</span></div>
+      <div class="kpi"><b id="ks-no">0</b><span>Chưa có bản quyền</span></div>
+    </div>
+    <div class="tools" style="margin-top:16px">
+      <div class="f"><label for="sq">Tìm</label><input id="sq" type="search" placeholder="Tên phần mềm, máy cài, người dùng"></div>
+      <div class="f"><label for="sl">Nhóm phần mềm</label><select id="sl"></select></div>
+      <div class="f"><label for="ss">Tình trạng</label><select id="ss"></select></div>
+      <button class="pri" id="addS">Thêm phần mềm</button>
+      <button id="xSw">Xuất Excel dạng sổ</button>
+    </div>
+    <div id="s-empty"></div>
+    <table class="stack" id="s-table">
+      <thead><tr><th>Mã</th><th>Phần mềm</th><th>Máy cài đặt</th><th>Người sử dụng</th><th>Số máy</th><th>Bản quyền</th><th>Tình trạng</th></tr></thead>
+      <tbody id="s-body"></tbody>
+    </table>
+    <p class="hint" id="s-count"></p>
+    <p class="hint">Không ghi khóa bản quyền (product key), tài khoản, mật khẩu của phần mềm vào sổ.</p>
+  </div>
+</section>
+
+<section class="view" id="v-thiet-bi-mat">
+  <div class="empty" style="margin-bottom:16px;color:var(--ink)"><b>Sổ này chỉ lưu trên trình duyệt của máy đang dùng.</b> Không đưa lên Google Drive, không có trong bản sao lưu chung và trang Thống kê. Dữ liệu chưa được mã hóa, ai mở được trình duyệt của máy này đều có thể đọc. Chỉ ghi thông tin theo dõi, bàn giao; không ghi nội dung bí mật nhà nước, mật khẩu, mã khóa, cấu hình bảo mật.</div>
+  <div class="kpis">
+    <div class="kpi"><b id="km-all">0</b><span>Thiết bị Mật đang quản lý (chiếc)</span></div>
+    <div class="kpi blue"><b id="km-dung">0</b><span>Đang sử dụng</span></div>
+    <div class="kpi"><b id="km-kho">0</b><span>Đang lưu kho</span></div>
+    <div class="kpi red"><b id="km-bad">0</b><span>Hỏng, đang sửa, cần thay thế</span></div>
+    <div class="kpi"><b id="km-tl">0</b><span>Đã thanh lý</span></div>
+  </div>
+  <div class="chips" id="mt-sum" style="margin-top:16px"></div>
+  <div class="tools">
+    <div class="f"><label for="mq">Tìm</label><input id="mq" type="search" placeholder="Thiết bị, serial, người sử dụng, số biên bản"></div>
+    <div class="f"><label for="ml">Loại</label><select id="ml"></select></div>
+    <div class="f"><label for="mp">Phòng, ban</label><select id="mp"></select></div>
+    <div class="f"><label for="mh">Hiện trạng</label><select id="mh"></select></div>
+    <button class="pri" id="addMt">Thêm thiết bị Mật</button>
+    <button id="xMt">Xuất Excel dạng sổ</button>
+  </div>
+  <div id="mt-empty"></div>
+  <table class="stack" id="mt-table">
+    <thead><tr><th>Mã</th><th>Loại, tên</th><th>Người sử dụng</th><th>Phòng, ban</th><th>Ngày bàn giao</th><th>SL</th><th>Hiện trạng</th><th>Tình trạng</th></tr></thead>
+    <tbody id="mt-body"></tbody>
+  </table>
+  <p class="hint" id="mt-count"></p>
+  <div class="acts"><button id="mt-bak">Tải bản sao lưu riêng</button><button id="mt-res">Khôi phục từ bản sao lưu riêng</button><input type="file" id="mt-file" accept=".json,application/json" hidden></div>
+  <p class="hint">Bản sao lưu riêng và tệp Excel của sổ này nên cất trên thiết bị lưu trữ được phép dùng cho việc này, không gửi qua thư điện tử, Zalo.</p>
 </section>
 
 <section class="view" id="v-danh-ba">
@@ -709,13 +768,13 @@ a.tep-dl{text-decoration:none}
 <dialog id="dDI" style="max-width:1100px"><form id="fDI" novalidate>
   <h2>Nhập danh sách thiết bị</h2>
   <div id="di-step1">
-    <p class="hint">Chọn tệp Excel (.xlsx) hoặc CSV có dòng tiêu đề, ví dụ: Loại, Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Tình trạng, Ngày kiểm tra, Ghi chú. Hoặc chọn các ô trong Excel, chép rồi dán vào ô dưới (gồm cả dòng tiêu đề).</p>
+    <p class="hint">Chọn tệp Excel (.xlsx) hoặc CSV có dòng tiêu đề, ví dụ: Loại, Tên thiết bị, Đơn vị, Vị trí đặt, Người sử dụng, Số lượng, Hiện trạng, Tình trạng, Ngày kiểm tra, Ghi chú. Hoặc chọn các ô trong Excel, chép rồi dán vào ô dưới (gồm cả dòng tiêu đề).</p>
     <div class="fg"><div class="w"><label for="di-file">Tệp Excel hoặc CSV</label><input id="di-file" type="file" accept=".xlsx,.csv,.txt,.tsv"></div>
     <div class="w"><label for="di-text">Hoặc dán bảng</label><textarea id="di-text" rows="6"></textarea></div></div>
   </div>
   <div id="di-step2" hidden>
     <p class="hint" id="di-info"></p>
-    <div style="overflow:auto;max-height:60vh"><table class="di-t"><thead><tr><th></th><th>Loại</th><th>Tên thiết bị</th><th>Vị trí (đơn vị)</th><th>Người sử dụng</th><th>SL</th><th>Tình trạng</th><th>Ngày kiểm tra</th></tr></thead><tbody id="di-body"></tbody></table></div>
+    <div style="overflow:auto;max-height:60vh"><table class="di-t"><thead><tr><th></th><th>Loại</th><th>Tên thiết bị</th><th>Vị trí (đơn vị)</th><th>Người sử dụng</th><th>SL</th><th>Hiện trạng</th><th>Tình trạng</th><th>Ngày kiểm tra</th></tr></thead><tbody id="di-body"></tbody></table></div>
   </div>
   <p class="err" id="di-err"></p>
   <div class="acts">
@@ -733,14 +792,17 @@ a.tep-dl{text-decoration:none}
     <div><label for="d-ten">Tên, hãng, model</label><input id="d-ten" placeholder="Ví dụ: Dell OptiPlex 3080"></div>
     <div><label for="d-serial">Số serial</label><input id="d-serial"></div>
     <div><label for="d-soluong">Số lượng</label><input id="d-soluong" type="number" min="1" step="1" value="1"></div>
-    <div><label for="d-tinhtrang">Tình trạng</label><select id="d-tinhtrang"></select></div>
-    <div><label for="d-vitri">Vị trí đặt</label><input id="d-vitri" list="places" placeholder="Ví dụ: Phòng họp tầng 2"></div>
+    <div><label for="d-tinhtrang">Tình trạng thiết bị</label><select id="d-tinhtrang"></select></div>
+    <div><label for="d-hientrang">Hiện trạng</label><select id="d-hientrang"></select></div>
+    <div><label for="d-vitri" id="d-vitri-l">Đang dùng tại</label><input id="d-vitri" list="places" placeholder="Ví dụ: Phòng họp tầng 2"></div>
     <div><label for="d-nguoidung">Người sử dụng</label><input id="d-nguoidung"></div>
     <div><label for="d-namsd">Năm đưa vào sử dụng</label><input id="d-namsd" inputmode="numeric" placeholder="2024"></div>
     <div><label for="d-nguon">Nguồn</label><input id="d-nguon" list="sources" placeholder="Mua sắm, cấp trên cấp, tài trợ"></div>
     <div><label for="d-ngaykt">Ngày kiểm tra gần nhất</label><input id="d-ngaykt" type="date"></div>
     <div><label for="d-baohanh">Hết hạn bảo hành</label><input id="d-baohanh" type="date"></div>
-    <div class="w"><label for="d-ghichu">Ghi chú (sửa chữa, điều chuyển)</label><textarea id="d-ghichu"></textarea></div>
+    <div><label for="d-ngaysc">Ngày sửa chữa, thay thế gần nhất</label><input id="d-ngaysc" type="date"></div>
+    <div><label for="d-noidungsc">Nội dung sửa chữa, thay thế</label><input id="d-noidungsc" placeholder="Ví dụ: thay ổ cứng, thay hộp mực"></div>
+    <div class="w"><label for="d-ghichu">Ghi chú (điều chuyển, nội dung khác)</label><textarea id="d-ghichu"></textarea></div>
   </div>
   <p class="err" id="d-err"></p>
   <div class="acts">
@@ -752,6 +814,65 @@ a.tep-dl{text-decoration:none}
   <div class="acts" id="d-delask" hidden><span>Xóa thiết bị này khỏi sổ?</span><button type="button" class="del" id="d-delyes">Xóa</button><button type="button" id="d-delno">Không</button></div>
 </form></dialog>
 
+<dialog id="dS"><form id="fS" novalidate>
+  <h2 id="dS-h">Phần mềm</h2>
+  <div class="fg">
+    <div><label for="s-ma">Mã</label><input id="s-ma"></div>
+    <div><label for="s-nhompm">Nhóm phần mềm</label><select id="s-nhompm"></select></div>
+    <div><label for="s-ten">Tên phần mềm *</label><input id="s-ten" list="s-tens" placeholder="Ví dụ: Microsoft Office"><datalist id="s-tens"><option value="Windows"><option value="Microsoft Office"><option value="Microsoft 365"><option value="Kaspersky"><option value="BKAV"><option value="Microsoft Defender"><option value="UniKey"><option value="Foxit PDF Reader"><option value="WinRAR"><option value="Zoom"></datalist></div>
+    <div><label for="s-phienban">Phiên bản</label><input id="s-phienban" placeholder="Ví dụ: 2021"></div>
+    <div><label for="s-maycai">Máy cài đặt</label><input id="s-maycai" placeholder="Ví dụ: TB-001, TB-004"></div>
+    <div><label for="s-soluong">Số máy cài</label><input id="s-soluong" type="number" min="1" step="1"></div>
+    <div><label for="s-nguoidung">Người sử dụng</label><input id="s-nguoidung"></div>
+    <div><label for="s-vitri">Phòng, ban</label><input id="s-vitri" list="places"></div>
+    <div><label for="s-banquyen">Bản quyền</label><select id="s-banquyen"></select></div>
+    <div><label for="s-hethan">Hết hạn bản quyền</label><input id="s-hethan" type="date"></div>
+    <div><label for="s-ngaycai">Ngày cài đặt</label><input id="s-ngaycai" type="date"></div>
+    <div><label for="s-nguon">Nhà cung cấp, nguồn</label><input id="s-nguon"></div>
+    <div><label for="s-trangthai">Tình trạng</label><select id="s-trangthai"></select></div>
+    <div class="w"><label for="s-ghichu">Ghi chú</label><textarea id="s-ghichu"></textarea></div>
+  </div>
+  <p class="err" id="s-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri">Lưu</button>
+    <button type="button" id="s-cancel">Đóng</button>
+    <span class="sp"></span>
+    <button type="button" class="del" id="s-del">Xóa</button>
+  </div>
+  <div class="acts" id="s-delask" hidden><span>Xóa phần mềm này khỏi sổ?</span><button type="button" class="del" id="s-delyes">Xóa</button><button type="button" id="s-delno">Không</button></div>
+</form></dialog>
+
+<dialog id="dMt"><form id="fMt" novalidate>
+  <h2 id="dMt-h">Thiết bị Mật</h2>
+  <div class="fg">
+    <div><label for="mt-ma">Mã</label><input id="mt-ma"></div>
+    <div><label for="mt-loai">Loại thiết bị *</label><select id="mt-loai"></select></div>
+    <div><label for="mt-ten">Tên, hãng, model</label><input id="mt-ten"></div>
+    <div><label for="mt-serial">Số serial</label><input id="mt-serial"></div>
+    <div><label for="mt-soluong">Số lượng</label><input id="mt-soluong" type="number" min="1" step="1" value="1"></div>
+    <div><label for="mt-nguoidung">Người sử dụng</label><input id="mt-nguoidung"></div>
+    <div><label for="mt-chucvu">Chức vụ</label><input id="mt-chucvu"></div>
+    <div><label for="mt-phong">Phòng, ban</label><input id="mt-phong" list="mt-phongs" placeholder="Ví dụ: Văn phòng Đảng ủy"></div>
+    <div><label for="mt-vitri">Nơi đặt, nơi lưu</label><input id="mt-vitri"></div>
+    <div><label for="mt-ngaybg">Ngày bàn giao</label><input id="mt-ngaybg" type="date"></div>
+    <div><label for="mt-nguoibg">Người bàn giao</label><input id="mt-nguoibg"></div>
+    <div><label for="mt-sobb">Số biên bản bàn giao</label><input id="mt-sobb"></div>
+    <div><label for="mt-ngayth">Ngày thu hồi, trả lại</label><input id="mt-ngayth" type="date"></div>
+    <div><label for="mt-hientrang">Hiện trạng</label><select id="mt-hientrang"></select></div>
+    <div><label for="mt-tinhtrang">Tình trạng thiết bị</label><select id="mt-tinhtrang"></select></div>
+    <div class="w"><label for="mt-ghichu">Ghi chú</label><textarea id="mt-ghichu"></textarea></div>
+  </div>
+  <datalist id="mt-phongs"></datalist>
+  <p class="err" id="mt-err"></p>
+  <div class="acts">
+    <button type="submit" class="pri">Lưu</button>
+    <button type="button" id="mt-cancel">Đóng</button>
+    <span class="sp"></span>
+    <button type="button" class="del" id="mt-del">Xóa</button>
+  </div>
+  <div class="acts" id="mt-delask" hidden><span>Xóa thiết bị này khỏi sổ? Không khôi phục lại được nếu chưa sao lưu.</span><button type="button" class="del" id="mt-delyes">Xóa</button><button type="button" id="mt-delno">Không</button></div>
+</form></dialog>
+
 <dialog id="dX"><form id="fX" novalidate>
   <h2>Chọn nội dung xuất Excel hoặc PDF</h2>
   <p class="hint" style="margin-top:0">Excel: mỗi nội dung là một trang tính trong cùng một tệp. PDF: các nội dung in liền nhau, mỗi nội dung sang trang mới.</p>
@@ -760,6 +881,7 @@ a.tep-dl{text-decoration:none}
     <label class="chk"><input type="checkbox" data-x="tasks"> Sổ nhiệm vụ</label>
     <label class="chk"><input type="checkbox" data-x="reps"> Lịch báo cáo định kỳ</label>
     <label class="chk"><input type="checkbox" data-x="devs"> Sổ trang thiết bị</label>
+    <label class="chk"><input type="checkbox" data-x="sws"> Sổ phần mềm máy tính</label>
     <label class="chk"><input type="checkbox" data-x="cts"> Danh bạ điện thoại</label>
     <fieldset><legend>Bảng tổng hợp</legend>
       <label class="chk"><input type="checkbox" data-s="0"> Nhiệm vụ theo tình trạng</label>
@@ -768,6 +890,7 @@ a.tep-dl{text-decoration:none}
       <label class="chk"><input type="checkbox" data-s="3"> Lịch báo cáo định kỳ theo tình trạng</label>
       <label class="chk"><input type="checkbox" data-s="4"> Trang thiết bị theo loại</label>
       <label class="chk"><input type="checkbox" data-s="5"> Trang thiết bị theo tình trạng</label>
+      <label class="chk"><input type="checkbox" data-s="6"> Trang thiết bị theo hiện trạng</label>
     </fieldset>
     <label class="chk" id="x-yearrow"><input type="checkbox" id="x-year"> <span id="x-yearlab">Chỉ tính nhiệm vụ của năm đang chọn ở Thống kê</span></label>
   </div>
@@ -1017,7 +1140,8 @@ const gcid=()=>localStorage.getItem('sotay-gcid')||GCB;
 const mask=e=>{const [a,b]=String(e).split('@');return (a||'').slice(0,2)+'***@'+(b||'')};
 function gLib(){return new Promise((ok,no)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=()=>no(new Error('lib'));document.head.appendChild(sc)})}
 const LKD='sotay-vanphong-v1';
-function gSwap(a,b){try{const cur=localStorage.getItem(LKD);if(cur!=null)localStorage.setItem(LKD+'@'+a,cur);const nx=localStorage.getItem(LKD+'@'+b);if(nx!=null){localStorage.setItem(LKD,nx);localStorage.removeItem(LKD+'@'+b)}else localStorage.removeItem(LKD)}catch(e){}
+function gSwap(a,b){try{const cur=localStorage.getItem(LKD);if(cur!=null)localStorage.setItem(LKD+'@'+a,cur);const nx=localStorage.getItem(LKD+'@'+b);if(nx!=null){localStorage.setItem(LKD,nx);localStorage.removeItem(LKD+'@'+b)}else localStorage.removeItem(LKD);
+  const M='sotay-tb-mat-v1',m=localStorage.getItem(M),mx=localStorage.getItem(M+'@'+b);if(m!=null)localStorage.setItem(M+'@'+a,m);if(mx!=null){localStorage.setItem(M,mx);localStorage.removeItem(M+'@'+b)}else localStorage.removeItem(M)}catch(e){}
   if(started&&window.sotayReset)window.sotayReset()}
 let started=false;
 function open(){
@@ -1227,7 +1351,7 @@ async function initStore(){
 }
 
 /* ---------- định tuyến ---------- */
-const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','tham-muu','danh-ba','so-dien-thoai','ghi-chu','van-ban','mau-van-ban','du-lieu'];
+const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','thiet-bi-mat','tham-muu','danh-ba','so-dien-thoai','ghi-chu','van-ban','mau-van-ban','du-lieu'];
 let view='tong-quan';
 function route(){
   if(location.hash.startsWith('#tm-nhap=')){tmPending=tmFromHash(location.hash.slice(9));history.replaceState(null,'','#tham-muu')}
@@ -1262,7 +1386,8 @@ function render(){
   else if(view==='nhiem-vu')rTasks();
   else if(view==='lich-bao-cao')rReports();
   else if(view==='thong-ke')rStats();
-  else if(view==='thiet-bi')rDevs();
+  else if(view==='thiet-bi'){rDevs();rSofts()}
+  else if(view==='thiet-bi-mat')rMats();
   else if(view==='mau-van-ban')rRep();
   else if(view==='du-lieu')rData();
   else if(view==='tham-muu')rTm();
@@ -1395,7 +1520,7 @@ $('#tmpls').innerHTML=TMPL.map((x,i)=>`<div class="tmpl"><header><h3>${esc(x[0])
 $('#tmpls').addEventListener('click',e=>{const i=e.target.dataset.cp;if(i!=null)copy(TMPL[i][1],'Đã chép dàn ý.')});
 
 function rData(){
-  $('#storeInfo').textContent=mode==='db'?(ready()?`Sổ lưu riêng cho tài khoản của anh trong ứng dụng này: ${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác, ${C.size} liên hệ, ${tmList().length} việc tham mưu. Người khác mở cùng đường dẫn không thấy dữ liệu của anh. Mở trên máy khác bằng cùng tài khoản thì thấy cùng sổ.`:'Đang tải sổ…'):mode==='local'?`Sổ đang lưu trên trình duyệt này (${T.size} nhiệm vụ, ${R.size} báo cáo, ${D.size} thiết bị, ${E.size} lịch công tác, ${C.size} liên hệ, ${tmList().length} việc tham mưu). Xóa dữ liệu trình duyệt sẽ mất sổ, anh nên tải bản sao lưu.`:'Đang kiểm tra…';
+  $('#storeInfo').textContent=mode==='db'?(ready()?`Sổ lưu riêng cho tài khoản của anh trong ứng dụng này: ${T.size} nhiệm vụ, ${R.size} báo cáo, ${devs().length} thiết bị, ${softs().length} phần mềm, ${E.size} lịch công tác, ${C.size} liên hệ, ${tmList().length} việc tham mưu. Người khác mở cùng đường dẫn không thấy dữ liệu của anh. Mở trên máy khác bằng cùng tài khoản thì thấy cùng sổ.`:'Đang tải sổ…'):mode==='local'?`Sổ đang lưu trên trình duyệt này (${T.size} nhiệm vụ, ${R.size} báo cáo, ${devs().length} thiết bị, ${softs().length} phần mềm, ${E.size} lịch công tác, ${C.size} liên hệ, ${tmList().length} việc tham mưu). Xóa dữ liệu trình duyệt sẽ mất sổ, anh nên tải bản sao lưu.`:'Đang kiểm tra…';
 }
 
 /* ---------- danh mục tham mưu cá nhân ---------- */
@@ -1687,7 +1812,7 @@ $('#xD2').onclick=()=>xl('so-thiet-bi_'+stamp()+'.xlsx',[shDevs(devs(),'')]);
 const XK='sotay-xl';
 function openX(){
   let c;try{c=JSON.parse(localStorage.getItem(XK)||'null')}catch(e){}
-  c=c||{x:['week','tasks','reps','devs','cts'],s:[0,1,2,3,4,5]};
+  c=c||{x:['week','tasks','reps','devs','sws','cts'],s:[0,1,2,3,4,5,6]};
   document.querySelectorAll('#dX [data-x]').forEach(i=>i.checked=c.x.includes(i.dataset.x));
   document.querySelectorAll('#dX [data-s]').forEach(i=>i.checked=c.s.includes(Number(i.dataset.s)));
   const ws=monday(calDay||today());$('#x-weeklab').textContent=`Lịch công tác tuần ${fmt(ws).slice(0,5)} đến ${fmt(addD(ws,6))}`;
@@ -1712,18 +1837,19 @@ $('#fX').addEventListener('submit',e=>{
   if(x.includes('tasks'))sh.push(shTasks(ts,yd));
   if(x.includes('reps'))sh.push(shReps([...R.values()],''));
   if(x.includes('devs'))sh.push(shDevs(devs(),''));
+  if(x.includes('sws'))sh.push(shSofts(softs(),''));
   if(x.includes('cts'))sh.push(shCts(cts(),''));
   if(sx.length)sh.push(shSum(sx,ts,yd));
   $('#dX').close();
   if(asPdf)XMODE='pdf';
   xl((sh.length===1&&!x.length?'tong-hop_':'so-tay-van-phong_')+stamp()+'.xlsx',sh);
 });
-$('#bak').onclick=()=>save('sao-luu-so-tay_'+stamp()+'.json',JSON.stringify({app:'so-tay-van-phong',v:4,ngay:today(),tasks:tasks(),reports:[...R.values()],devices:devs(),events:evs(),contacts:cts(),thammuu:[...M.values()],canhan:[...P.values()],ghichu:[...N.values()],vanban:[...V.values()]},null,1),'application/json','Không tải được tệp, tôi đã chép nội dung sao lưu. Anh dán vào một tệp văn bản để giữ.');
+$('#bak').onclick=()=>save('sao-luu-so-tay_'+stamp()+'.json',JSON.stringify({app:'so-tay-van-phong',v:4,ngay:today(),tasks:tasks(),reports:[...R.values()],devices:[...D.values()],events:evs(),contacts:cts(),thammuu:[...M.values()],canhan:[...P.values()],ghichu:[...N.values()],vanban:[...V.values()]},null,1),'application/json','Không tải được tệp, tôi đã chép nội dung sao lưu. Anh dán vào một tệp văn bản để giữ.');
 let pending=null;
 $('#restoreFile').addEventListener('change',async e=>{
   const f=e.target.files[0];$('#restoreAsk').innerHTML='';pending=null;if(!f)return;
   try{const o=JSON.parse(await f.text());const ts=(o.tasks||[]).filter(t=>t&&t.id&&t.noiDung),rs=(o.reports||[]).filter(r=>r&&r.id&&r.ten),dv=(o.devices||[]).filter(d=>d&&d.id&&d.loai),ev=(o.events||[]).filter(x=>x&&x.id&&x.ngay&&x.noiDung),ct=(o.contacts||[]).filter(x=>x&&x.id&&x.hoTen),tm=(o.thammuu||[]).filter(x=>x&&x.id&&(x.noiDung||x.loai==='vitri')),pn=(o.canhan||[]).filter(x=>x&&x.id&&x.hoTen),nt=(o.ghichu||[]).filter(x=>x&&x.id&&(x.tieuDe||x.noiDung)),vb=(o.vanban||[]).filter(x=>x&&x.id&&(x.soHieu||x.trichYeu));if(!ts.length&&!rs.length&&!dv.length&&!ev.length&&!ct.length&&!tm.length&&!pn.length&&!nt.length&&!vb.length)throw 0;pending={ts,rs,dv,ev,ct,tm,pn,nt,vb};
-    $('#restoreAsk').innerHTML=`<span>Tệp có ${ts.length} nhiệm vụ, ${rs.length} báo cáo, ${dv.length} thiết bị, ${ev.length} lịch công tác, ${ct.length} liên hệ, ${tm.length} việc tham mưu, ${pn.length} số cá nhân, ${nt.length} ghi chú, ${vb.length} văn bản.</span><button class="pri" id="doRestore">Khôi phục</button>`;
+    $('#restoreAsk').innerHTML=`<span>Tệp có ${ts.length} nhiệm vụ, ${rs.length} báo cáo, ${dv.filter(d=>!isSw(d)).length} thiết bị, ${dv.filter(isSw).length} phần mềm, ${ev.length} lịch công tác, ${ct.length} liên hệ, ${tm.length} việc tham mưu, ${pn.length} số cá nhân, ${nt.length} ghi chú, ${vb.length} văn bản.</span><button class="pri" id="doRestore">Khôi phục</button>`;
   }catch(_){ $('#restoreAsk').innerHTML='<span class="p-red">Tệp không đúng định dạng sao lưu của sổ.</span>'}
 });
 $('#restoreAsk').addEventListener('click',async e=>{
@@ -1732,7 +1858,7 @@ $('#restoreAsk').addEventListener('click',async e=>{
   const clean=(o,keys)=>{const x={};keys.forEach(k=>{if(o[k]!=null)x[k]=typeof o[k]==='object'?o[k]:String(o[k])});return x};
   for(const t of pending.ts){if(await put('t',clean(t,['id','createdAt','doneAt',...F])))n++}
   for(const r of pending.rs){const x=clean(r,['id','createdAt','ten','ky','gui','han','chuanBi','canCu','ghiChu','daNop']);x.noiBo=Number(r.noiBo)||0;x.lichSu=Array.isArray(r.lichSu)?r.lichSu.slice(-40).map(h=>({han:String(h.han||''),ngay:String(h.ngay||'')})):[];x.daNop=r.daNop===true;if(await put('r',x))n++}
-  for(const d of pending.dv){const x=clean(d,['id','createdAt',...DF]);x.soLuong=Math.max(1,Math.round(Number(d.soLuong)||1));if(await put('d',x))n++}
+  for(const d of pending.dv){const x=clean(d,['id','createdAt',...(isSw(d)?SWF:DF)]);x.soLuong=Math.max(1,Math.round(Number(d.soLuong)||1));if(await put('d',x))n++}
   for(const x of pending.ev){if(await put('e',clean(x,['id','createdAt',...EF])))n++}
   for(const x of pending.ct){if(await put('c',clean(x,['id','createdAt',...CF])))n++}
   for(const x of (pending.tm||[])){if(await put('m',clean(x,['id','createdAt','loai',...MF])))n++}
@@ -1744,40 +1870,56 @@ $('#restoreAsk').addEventListener('click',async e=>{
 
 /* ---------- trang thiết bị ---------- */
 const LOAI=['Máy tính để bàn (PC)','Máy tính xách tay (laptop)','Màn hình máy tính','Máy in','Máy scan','Chuột','Bàn phím','Tủ','Bàn','Ghế','Thiết bị hội nghị trực tuyến','Loa','Micro','Âm ly','Micro hội nghị','Bục phát biểu','Tượng','Tivi','Máy chiếu','Màn chiếu','Khác'];
-const DST=['Đang dùng tốt','Trong kho','Hỏng cần sửa','Đang sửa chữa','Chờ thanh lý','Đã thanh lý'];
-const DSTC={'Đang dùng tốt':'ok','Trong kho':'blue','Hỏng cần sửa':'red','Đang sửa chữa':'warn','Chờ thanh lý':'gray','Đã thanh lý':'ink'};
-const DF=['ma','loai','ten','serial','soLuong','viTri','nguoiDung','namSD','nguon','tinhTrang','ngayKT','baoHanh','ghiChu'];
-const devs=()=>[...D.values()];
+/* tinhTrang: máy tốt hay hỏng; hienTrang: đang ở đâu. Sổ cũ gộp hai ý trong tinhTrang, DOLD tách ra khi đọc. */
+const DST=['Hoạt động tốt','Hỏng, cần sửa chữa','Đang sửa chữa','Cần thay thế','Đã thay thế','Chưa ghi'];
+const DSTC={'Hoạt động tốt':'ok','Hỏng, cần sửa chữa':'red','Đang sửa chữa':'warn','Cần thay thế':'blue','Đã thay thế':'gray','Chưa ghi':'mut'};
+const DHT=['Đang sử dụng','Đang lưu kho','Chờ thanh lý','Đã thanh lý'];
+const DHTC={'Đang sử dụng':'ok','Đang lưu kho':'blue','Chờ thanh lý':'warn','Đã thanh lý':'gray'};
+const DOLD={'Đang dùng tốt':['Hoạt động tốt','Đang sử dụng'],'Trong kho':['Chưa ghi','Đang lưu kho'],'Hỏng cần sửa':['Hỏng, cần sửa chữa','Đang sử dụng'],'Chờ thanh lý':['Chưa ghi','Chờ thanh lý'],'Đã thanh lý':['Chưa ghi','Đã thanh lý']};
+const ttOf=d=>DOLD[d.tinhTrang]?DOLD[d.tinhTrang][0]:DST.includes(d.tinhTrang)?d.tinhTrang:d.tinhTrang||d.hienTrang?'Chưa ghi':'Hoạt động tốt';
+const htOf=d=>DOLD[d.tinhTrang]?DOLD[d.tinhTrang][1]:DHT.includes(d.hienTrang)?d.hienTrang:'Đang sử dụng';
+const dBad=d=>/^(Hỏng|Đang sửa)/.test(ttOf(d));
+const dGone=d=>htOf(d)==='Đã thanh lý';
+const atOf=(h,v)=>v?(h==='Đang sử dụng'?'tại ':h==='Đang lưu kho'?'lưu tại ':'nơi đặt: ')+v:'';
+const DF=['ma','loai','ten','serial','soLuong','viTri','nguoiDung','namSD','nguon','tinhTrang','hienTrang','ngaySC','noiDungSC','ngayKT','baoHanh','ghiChu'];
+/* phần mềm nằm chung kho D với thiết bị (để dùng sẵn đồng bộ, sao lưu), phân biệt bằng loai=SWL */
+const SWL='Phần mềm máy tính',isSw=d=>d.loai===SWL;
+const devs=()=>[...D.values()].filter(d=>!isSw(d));
 const qty=d=>Math.max(0,Number(d.soLuong)||0)||1;
 const sumQ=a=>a.reduce((s,d)=>s+qty(d),0);
-function dPill(s){const c={ok:'p-ok',blue:'p-blue',red:'p-red',warn:'p-warn'}[DSTC[s]]||'p-mut';return `<span class="pill ${c}">${esc(s||'Đang dùng tốt')}</span>`}
+function dPill(s){const c={ok:'p-ok',blue:'p-blue',red:'p-red',warn:'p-warn'}[DSTC[s]||DHTC[s]]||'p-mut';return `<span class="pill ${c}">${esc(s)}</span>`}
+const dHtCell=d=>dPill(htOf(d))+`<small>${esc(atOf(htOf(d),d.viTri))}</small>`;
 function filtDevs(){
-  const q=$('#dq').value.trim().toLowerCase(),l=$('#dl').value,s=$('#ds').value,v=$('#dv').value,desc=[];
-  if(l)desc.push('loại: '+l);if(s)desc.push('tình trạng: '+s);if(v)desc.push('vị trí: '+v);if(q)desc.push('tìm: '+q);
-  const list=devs().filter(d=>(!l||d.loai===l)&&(!s||(d.tinhTrang||'Đang dùng tốt')===s)&&(!v||d.viTri===v)&&(!q||[d.ma,d.loai,d.ten,d.serial,d.viTri,d.nguoiDung,d.ghiChu].join(' ').toLowerCase().includes(q)));
+  const q=$('#dq').value.trim().toLowerCase(),l=$('#dl').value,s=$('#ds').value,h=$('#dh').value,v=$('#dv').value,desc=[];
+  if(l)desc.push('loại: '+l);if(h)desc.push('hiện trạng: '+h);if(s)desc.push('tình trạng: '+s);if(v)desc.push('nơi dùng, nơi lưu: '+v);if(q)desc.push('tìm: '+q);
+  const list=devs().filter(d=>(!l||d.loai===l)&&(!s||ttOf(d)===s)&&(!h||htOf(d)===h)&&(!v||d.viTri===v)&&(!q||[d.ma,d.loai,d.ten,d.serial,d.viTri,d.nguoiDung,d.noiDungSC,d.ghiChu].join(' ').toLowerCase().includes(q)));
   list.sort((a,b)=>LOAI.indexOf(a.loai)-LOAI.indexOf(b.loai)||String(a.ma).localeCompare(String(b.ma)));
   return {list,desc:desc.join('; ')};
 }
 function places(){return [...new Set(devs().map(d=>d.viTri).filter(Boolean))].sort()}
 function rDevs(){
-  const all=devs(),st=s=>sumQ(all.filter(d=>(d.tinhTrang||'Đang dùng tốt')===s));
-  $('#kd-all').textContent=sumQ(all.filter(d=>d.tinhTrang!=='Đã thanh lý'));$('#kd-ok').textContent=st('Đang dùng tốt');$('#kd-bad').textContent=st('Hỏng cần sửa')+st('Đang sửa chữa');$('#kd-kho').textContent=st('Trong kho');$('#kd-tl').textContent=st('Chờ thanh lý');
+  const all=devs(),ht=s=>sumQ(all.filter(d=>htOf(d)===s)),cur0=all.filter(d=>!dGone(d));
+  $('#kd-all').textContent=sumQ(cur0);$('#kd-dung').textContent=ht('Đang sử dụng');$('#kd-kho').textContent=ht('Đang lưu kho');$('#kd-bad').textContent=sumQ(cur0.filter(dBad));$('#kd-thay').textContent=sumQ(cur0.filter(d=>ttOf(d)==='Cần thay thế'));$('#kd-cho').textContent=ht('Chờ thanh lý');$('#kd-tl').textContent=ht('Đã thanh lý');
   const cur=$('#dv').value;$('#dv').innerHTML='<option value="">Tất cả</option>'+places().map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
   $('#places').innerHTML=places().map(p=>`<option value="${esc(p)}">`).join('');
-  const by={};all.forEach(d=>{if(d.tinhTrang==='Đã thanh lý')return;by[d.loai]=(by[d.loai]||0)+qty(d)});
+  const by={};all.forEach(d=>{if(dGone(d))return;by[d.loai]=(by[d.loai]||0)+qty(d)});
   $('#d-sum').innerHTML=Object.keys(by).length?LOAI.filter(l=>by[l]).map(l=>`<button type="button" class="chip${$('#dl').value===l?' on':''}" data-dl="${esc(l)}">${esc(l)} <b>${by[l]}</b></button>`).join(''):'';
-  const {list}=filtDevs(),none=ready()&&D.size===0;
+  const {list}=filtDevs(),none=ready()&&!all.length;
   $('#d-empty').innerHTML=!ready()?loadingRow():none?'<div class="empty">Sổ thiết bị còn trống. Anh ghi từng thiết bị hoặc từng nhóm cùng loại (ví dụ 20 ghế phòng họp ghi một dòng, số lượng 20).<br><button class="pri" data-add="d">Thêm thiết bị</button></div>':'';
   $('#d-table').style.display=none||!ready()?'none':'';
-  $('#d-body').innerHTML=list.map(d=>{const bh=d.baoHanh&&d.tinhTrang!=='Đã thanh lý'?(days(d.baoHanh)<0?' · <span class="p-mut">hết bảo hành</span>':days(d.baoHanh)<=30?` · <span class="p-warn">bảo hành còn ${days(d.baoHanh)} ngày</span>`:''):'';return `<tr data-d="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc(d.loai)}<small>${esc([d.ten,d.serial&&'S/N '+d.serial].filter(Boolean).join(' · '))}</small></td><td>${esc(d.viTri||'')}<small>${esc(d.nguoiDung||'')}</small></td><td>${qty(d)}</td><td>${dPill(d.tinhTrang)}<small>${d.ngayKT?'kiểm tra '+esc(fmt(d.ngayKT)):''}${bh}</small></td></tr>`}).join('');
-  $('#d-count').textContent=ready()&&D.size?`Hiện ${list.length}/${D.size} dòng, tổng ${sumQ(list)} chiếc. Bấm vào một dòng để sửa.`:'';
+  $('#d-body').innerHTML=list.map(d=>{const bh=d.baoHanh&&!dGone(d)?(days(d.baoHanh)<0?' · <span class="p-mut">hết bảo hành</span>':days(d.baoHanh)<=30?` · <span class="p-warn">bảo hành còn ${days(d.baoHanh)} ngày</span>`:''):'';return `<tr data-d="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc(d.loai)}<small>${esc([d.ten,d.serial&&'S/N '+d.serial].filter(Boolean).join(' · '))}</small></td><td>${esc(d.nguoiDung||'')}</td><td>${qty(d)}</td><td>${dHtCell(d)}</td><td>${dPill(ttOf(d))}<small>${d.ngaySC||d.noiDungSC?esc(['sửa chữa, thay thế',fmt(d.ngaySC),d.noiDungSC].filter(Boolean).join(' · '))+'<br>':''}${d.ngayKT?'kiểm tra '+esc(fmt(d.ngayKT)):''}${bh}</small></td></tr>`}).join('');
+  $('#d-count').textContent=ready()&&all.length?`Hiện ${list.length}/${all.length} dòng, tổng ${sumQ(list)} chiếc. Bấm vào một dòng để sửa.`:'';
 }
-['#dq','#dl','#ds','#dv'].forEach(s=>$(s).addEventListener('input',rDevs));
+['#dq','#dl','#ds','#dh','#dv'].forEach(s=>$(s).addEventListener('input',rDevs));
 $('#d-sum').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(!b)return;$('#dl').value=$('#dl').value===b.dataset.dl?'':b.dataset.dl;rDevs()});
 $('#dl').innerHTML='<option value="">Tất cả</option>'+LOAI.map(l=>`<option>${esc(l)}</option>`).join('');
 $('#ds').innerHTML='<option value="">Tất cả</option>'+DST.map(s=>`<option>${esc(s)}</option>`).join('');
 $('#d-loai').innerHTML=LOAI.map(l=>`<option>${esc(l)}</option>`).join('');
-$('#d-tinhtrang').innerHTML=DST.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#dh').innerHTML='<option value="">Tất cả</option>'+DHT.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#d-tinhtrang').innerHTML=$('#mt-tinhtrang').innerHTML=DST.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#d-hientrang').innerHTML=$('#mt-hientrang').innerHTML=DHT.map(s=>`<option>${esc(s)}</option>`).join('');
+const dVt=()=>{const h=$('#d-hientrang').value;$('#d-vitri-l').textContent=h==='Đang sử dụng'?'Đang dùng tại (phòng, ban, vị trí)':h==='Đang lưu kho'?'Lưu tại kho':h==='Chờ thanh lý'?'Đang để tại':'Nơi đặt trước khi thanh lý'};
+$('#d-hientrang').addEventListener('change',dVt);
 const did=k=>'#d-'+k.toLowerCase();
 let editD=null;
 function nextDMa(){let n=0;D.forEach(d=>{const m=String(d.ma||'').match(/^TB-(\d+)$/);if(m)n=Math.max(n,Number(m[1]))});return 'TB-'+String(n+1).padStart(3,'0')}
@@ -1785,7 +1927,8 @@ function openDev(d){
   if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
   editD=d&&d.id?d:null;const v=d||{};
   DF.forEach(k=>{$(did(k)).value=v[k]??''});
-  if(!editD){$('#d-ma').value=nextDMa();$('#d-soluong').value=v.soLuong||1;$('#d-tinhtrang').value=v.tinhTrang||'Đang dùng tốt';$('#d-loai').value=v.loai||LOAI[0]}
+  if(!editD){$('#d-ma').value=nextDMa();$('#d-soluong').value=v.soLuong||1;$('#d-loai').value=v.loai||LOAI[0]}
+  $('#d-tinhtrang').value=ttOf(v);$('#d-hientrang').value=htOf(v);dVt();
   $('#dD-h').textContent=editD?'Sửa thiết bị':'Thêm thiết bị';
   $('#d-del').hidden=!editD;$('#d-delask').hidden=true;$('#d-err').textContent='';
   $('#dD').showModal();$('#d-ten').focus();
@@ -1805,6 +1948,135 @@ $('#d-del').onclick=()=>{$('#d-delask').hidden=false};
 $('#d-delno').onclick=()=>{$('#d-delask').hidden=true};
 $('#d-delyes').onclick=async()=>{if(editD){await del('d',editD.id);$('#dD').close();toast('Đã xóa thiết bị.')}};
 $('#addD').onclick=()=>openDev();
+
+/* ---------- phần mềm máy tính ---------- */
+const SWN=['Diệt virus, bảo mật','Hệ điều hành (Windows)','Văn phòng (Office)','Phần mềm chuyên ngành, dùng chung','Ký số','Họp trực tuyến','Tiện ích khác'];
+const SWB=['Chưa ghi','Có bản quyền vĩnh viễn','Thuê bao có thời hạn','Cấp trên cấp','Miễn phí','Chưa có bản quyền'];
+const SWT=['Đang sử dụng','Cần cập nhật, nâng cấp','Ngừng sử dụng'];
+const SWF=['ma','loai','nhomPM','ten','phienBan','mayCai','soLuong','nguoiDung','viTri','banQuyen','hetHan','ngayCai','nguon','trangThai','ghiChu'];
+const softs=()=>[...D.values()].filter(isSw).sort((a,b)=>SWN.indexOf(a.nhomPM)-SWN.indexOf(b.nhomPM)||String(a.ma).localeCompare(String(b.ma)));
+const swId=k=>'#s-'+k.toLowerCase(),swOn=d=>d.trangThai!=='Ngừng sử dụng',swExp=d=>swOn(d)&&d.hetHan&&days(d.hetHan)<=30;
+function filtSofts(){
+  const q=$('#sq').value.trim().toLowerCase(),l=$('#sl').value,t=$('#ss').value,desc=[];
+  if(l)desc.push('nhóm: '+l);if(t)desc.push('tình trạng: '+t);if(q)desc.push('tìm: '+q);
+  return {list:softs().filter(d=>(!l||d.nhomPM===l)&&(!t||d.trangThai===t)&&(!q||SWF.map(k=>d[k]).join(' ').toLowerCase().includes(q))),desc:desc.join('; ')};
+}
+function rSofts(){
+  const all=softs(),n=f=>all.filter(f).length;
+  $('#ks-all').textContent=n(swOn);$('#ks-ok').textContent=n(d=>d.trangThai==='Đang sử dụng');$('#ks-up').textContent=n(d=>d.trangThai==='Cần cập nhật, nâng cấp');$('#ks-exp').textContent=n(swExp);$('#ks-no').textContent=n(d=>swOn(d)&&d.banQuyen==='Chưa có bản quyền');
+  const {list}=filtSofts();
+  $('#s-empty').innerHTML=!ready()?loadingRow():all.length?'':'<div class="empty">Chưa ghi phần mềm nào. Bấm “Thêm phần mềm” để ghi tên, phiên bản, máy cài đặt, bản quyền.</div>';
+  $('#s-table').style.display=all.length?'':'none';
+  $('#s-body').innerHTML=list.map(d=>{const c=d.trangThai==='Đang sử dụng'?'p-ok':swOn(d)?'p-warn':'p-mut',k=d.hetHan?days(d.hetHan):0;return `<tr data-sw="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc([d.ten,d.phienBan].filter(Boolean).join(' '))}<small>${esc(d.nhomPM||'')}</small></td><td>${esc(d.mayCai||'')}<small>${esc(d.viTri||'')}</small></td><td>${esc(d.nguoiDung||'')}</td><td>${qty(d)}</td><td>${esc(d.banQuyen||'Chưa ghi')}${d.hetHan?`<small class="${swExp(d)?'p-red':''}">${k<0?'đã hết hạn '+esc(fmt(d.hetHan)):'hết hạn '+esc(fmt(d.hetHan))+(k<=30?' (còn '+k+' ngày)':'')}</small>`:''}</td><td><span class="pill ${c}">${esc(d.trangThai||SWT[0])}</span></td></tr>`}).join('');
+  $('#s-count').textContent=all.length?`Hiện ${list.length}/${all.length} phần mềm. Bấm vào một dòng để sửa.`:'';
+}
+$('#tb-tab').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;const w=b.dataset.tb==='sw';$('#tb-dev').hidden=w;$('#tb-sw').hidden=!w;document.querySelectorAll('#tb-tab button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const swOpt=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
+$('#sl').innerHTML='<option value="">Tất cả</option>'+swOpt(SWN);$('#ss').innerHTML='<option value="">Tất cả</option>'+swOpt(SWT);
+$('#s-nhompm').innerHTML=swOpt(SWN);$('#s-banquyen').innerHTML=swOpt(SWB);$('#s-trangthai').innerHTML=swOpt(SWT);
+['#sq','#sl','#ss'].forEach(x=>$(x).addEventListener('input',rSofts));
+let editS=null;
+function openSw(d){
+  if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}
+  let m=0;softs().forEach(x=>{const k=String(x.ma||'').match(/^PM-(\d+)$/);if(k)m=Math.max(m,Number(k[1]))});
+  editS=d||null;const v=d||{ma:'PM-'+String(m+1).padStart(3,'0'),nhomPM:$('#sl').value||SWN[0],soLuong:1,banQuyen:SWB[0],trangThai:SWT[0]};
+  SWF.forEach(k=>{if(k!=='loai')$(swId(k)).value=v[k]??''});
+  $('#dS-h').textContent=d?'Sửa phần mềm':'Thêm phần mềm';$('#s-del').hidden=!d;$('#s-delask').hidden=true;$('#s-err').textContent='';$('#dS').showModal();$('#s-ten').focus();
+}
+$('#fS').addEventListener('submit',async e=>{
+  e.preventDefault();const o=editS?{...editS}:{id:nid(),createdAt:Date.now()};
+  SWF.forEach(k=>{if(k!=='loai')o[k]=$(swId(k)).value.trim()});o.loai=SWL;o.soLuong=Math.max(1,Math.round(Number(o.soLuong)||1));
+  if(!o.ten){$('#s-err').textContent='Anh ghi tên phần mềm.';$('#s-ten').focus();return}
+  if(await put('d',o)){$('#dS').close();toast(editS?'Đã lưu thay đổi.':'Đã thêm phần mềm.')}
+});
+$('#addS').onclick=()=>openSw();
+$('#s-cancel').onclick=()=>$('#dS').close();
+$('#s-del').onclick=()=>{$('#s-delask').hidden=false};
+$('#s-delno').onclick=()=>{$('#s-delask').hidden=true};
+$('#s-delyes').onclick=async()=>{if(editS){await del('d',editS.id);$('#dS').close();toast('Đã xóa phần mềm.')}};
+$('#s-body').addEventListener('keydown',e=>{const tr=e.key==='Enter'&&e.target.closest('tr[data-sw]'),d=tr&&D.get(tr.dataset.sw);if(d)openSw(d)});
+function shSofts(list,desc){
+  return {name:'Phần mềm',title:'SỔ THEO DÕI PHẦN MỀM MÁY TÍNH',sub:subOf(desc),
+    cols:[['STT',6,'c'],['Mã',10,'c'],['Tên phần mềm',26],['Phiên bản',12,'c'],['Nhóm',22],['Máy cài đặt',20],['Số máy',8,'c'],['Người sử dụng',18],['Phòng, ban',18],['Bản quyền',18],['Hết hạn',12,'c'],['Ngày cài đặt',12,'c'],['Nhà cung cấp, nguồn',18],['Tình trạng',15,'c'],['Ghi chú',22]],
+    rows:list.map((d,i)=>[i+1,d.ma,d.ten,d.phienBan,d.nhomPM,d.mayCai,qty(d),d.nguoiDung,d.viTri,d.banQuyen,fmt(d.hetHan),fmt(d.ngayCai),d.nguon,d.trangThai,d.ghiChu]),
+    foot:[`Tổng số: ${list.length} phần mềm.`]};
+}
+$('#xSw').onclick=()=>{const f=filtSofts();xl('so-phan-mem_'+stamp()+'.xlsx',[shSofts(f.list,f.desc)])};
+$('#xSw').insertAdjacentHTML('afterend','<button type="button" class="xpdf" data-pdfof="#xSw">Xuất PDF</button>');
+
+/* ---------- thiết bị Mật: lưu riêng ở MTK trên máy này. Cố ý không đưa vào saveLocal, snap (Drive), sao lưu chung, thống kê ---------- */
+const MTK='sotay-tb-mat-v1',MT=new Map();
+const MTL=['USB','eToken','Máy tính','Máy scan','Máy in','Switch','Thiết bị khác'];
+const MTF=['ma','loai','ten','serial','soLuong','nguoiDung','chucVu','phong','viTri','ngayBG','nguoiBG','soBB','ngayTH','hienTrang','tinhTrang','ghiChu'];
+function mtLoad(){MT.clear();try{JSON.parse(localStorage.getItem(MTK)||'[]').forEach(x=>MT.set(x.id,x))}catch(e){}}
+function mtSave(){try{localStorage.setItem(MTK,JSON.stringify([...MT.values()]));return true}catch(e){toast('Trình duyệt không cho lưu.');mtLoad();return false}}
+mtLoad();
+window.addEventListener('storage',e=>{if(e.key===MTK){mtLoad();if(view==='thiet-bi-mat')rMats()}});
+const mid=k=>'#mt-'+k.toLowerCase();
+const mts=()=>[...MT.values()].sort((a,b)=>String(a.ma).localeCompare(String(b.ma)));
+function filtMats(){
+  const q=$('#mq').value.trim().toLowerCase(),l=$('#ml').value,p=$('#mp').value,h=$('#mh').value,desc=[];if(l)desc.push('loại: '+l);
+  if(p)desc.push('phòng, ban: '+p);if(h)desc.push('hiện trạng: '+h);if(q)desc.push('tìm: '+q);
+  return {list:mts().filter(d=>(!l||d.loai===l)&&(!p||d.phong===p)&&(!h||htOf(d)===h)&&(!q||MTF.map(k=>d[k]).join(' ').toLowerCase().includes(q))),desc:desc.join('; ')};
+}
+function rMats(){
+  const all=mts(),n=f=>sumQ(all.filter(f)),ps=[...new Set(all.map(d=>d.phong).filter(Boolean))].sort(),cur=$('#mp').value;
+  $('#km-all').textContent=n(d=>!dGone(d));$('#km-dung').textContent=n(d=>htOf(d)==='Đang sử dụng');$('#km-kho').textContent=n(d=>htOf(d)==='Đang lưu kho');$('#km-bad').textContent=n(d=>!dGone(d)&&(dBad(d)||ttOf(d)==='Cần thay thế'));$('#km-tl').textContent=n(dGone);
+  $('#mp').innerHTML='<option value="">Tất cả</option>'+ps.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
+  $('#mt-phongs').innerHTML=ps.map(p=>`<option value="${esc(p)}">`).join('');
+  const lc=$('#ml').value;$('#mt-sum').innerHTML=MTL.map(l=>[l,n(d=>d.loai===l&&!dGone(d))]).filter(x=>x[1]).map(([l,k])=>`<button type="button" class="chip${lc===l?' on':''}" data-ml="${esc(l)}">${esc(l)} <b>${k}</b></button>`).join('');
+  const {list}=filtMats();
+  $('#mt-empty').innerHTML=all.length?'':'<div class="empty">Sổ thiết bị Mật còn trống. Bấm “Thêm thiết bị Mật” để ghi thiết bị, người sử dụng, phòng, ban và ngày bàn giao.</div>';
+  $('#mt-table').style.display=all.length?'':'none';
+  $('#mt-body').innerHTML=list.map(d=>`<tr data-mt="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc(d.loai)}<small>${esc([d.ten,d.serial&&'S/N '+d.serial].filter(Boolean).join(' · '))}</small></td><td>${esc(d.nguoiDung||'')}<small>${esc(d.chucVu||'')}</small></td><td>${esc(d.phong||'')}</td><td>${esc(fmt(d.ngayBG))}<small>${esc([d.soBB&&'biên bản '+d.soBB,d.ngayTH&&'thu hồi '+fmt(d.ngayTH)].filter(Boolean).join(' · '))}</small></td><td>${qty(d)}</td><td>${dHtCell(d)}</td><td>${dPill(ttOf(d))}</td></tr>`).join('');
+  $('#mt-count').textContent=all.length?`Hiện ${list.length}/${all.length} dòng, tổng ${sumQ(list)} chiếc. Bấm vào một dòng để sửa.`:'';
+}
+$('#mh').innerHTML='<option value="">Tất cả</option>'+DHT.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#ml').innerHTML='<option value="">Tất cả</option>'+MTL.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#mt-loai').innerHTML=MTL.map(s=>`<option>${esc(s)}</option>`).join('');
+$('#mt-sum').addEventListener('click',e=>{const b=e.target.closest('[data-ml]');if(!b)return;$('#ml').value=$('#ml').value===b.dataset.ml?'':b.dataset.ml;rMats()});
+['#mq','#ml','#mp','#mh'].forEach(x=>$(x).addEventListener('input',rMats));
+let editMt=null;
+function nextMtMa(){let n=0;MT.forEach(d=>{const m=String(d.ma||'').match(/^TBM-(\d+)$/);if(m)n=Math.max(n,Number(m[1]))});return 'TBM-'+String(n+1).padStart(3,'0')}
+function openMt(d){
+  editMt=d||null;const v=d||{ma:nextMtMa(),loai:$('#ml').value||MTL[0],soLuong:1};
+  MTF.forEach(k=>{$(mid(k)).value=v[k]??''});$('#mt-hientrang').value=htOf(v);$('#mt-tinhtrang').value=ttOf(v);
+  $('#dMt-h').textContent=d?'Sửa thiết bị Mật':'Thêm thiết bị Mật';
+  $('#mt-del').hidden=!d;$('#mt-delask').hidden=true;$('#mt-err').textContent='';$('#dMt').showModal();$('#mt-ten').focus();
+}
+$('#fMt').addEventListener('submit',e=>{
+  e.preventDefault();const o=editMt?{...editMt}:{id:nid(),createdAt:Date.now()},bad=(m,i)=>{$('#mt-err').textContent=m;$(i).focus()};
+  MTF.forEach(k=>{o[k]=$(mid(k)).value.trim()});o.soLuong=Math.max(1,Math.round(Number(o.soLuong)||1));o.updatedAt=Date.now();
+  if(!o.loai)return bad('Anh chọn loại thiết bị.','#mt-loai');
+  if(o.loai==='Thiết bị khác'&&!o.ten)return bad('Loại “Thiết bị khác” cần ghi rõ tên thiết bị.','#mt-ten');
+  if(o.hienTrang==='Đang sử dụng'&&!o.nguoiDung)return bad('Thiết bị đang sử dụng cần ghi người sử dụng.','#mt-nguoidung');
+  if(o.hienTrang==='Đang sử dụng'&&!o.phong)return bad('Thiết bị đang sử dụng cần ghi phòng, ban.','#mt-phong');
+  if(o.ngayBG&&o.ngayTH&&o.ngayTH<o.ngayBG)return bad('Ngày thu hồi không được trước ngày bàn giao.','#mt-ngayth');
+  MT.set(o.id,o);if(mtSave()){$('#dMt').close();rMats();toast(editMt?'Đã lưu thay đổi.':'Đã thêm thiết bị Mật.')}
+});
+$('#addMt').onclick=()=>openMt();
+$('#mt-cancel').onclick=()=>$('#dMt').close();
+$('#mt-del').onclick=()=>{$('#mt-delask').hidden=false};
+$('#mt-delno').onclick=()=>{$('#mt-delask').hidden=true};
+$('#mt-delyes').onclick=()=>{if(!editMt)return;MT.delete(editMt.id);if(mtSave()){$('#dMt').close();rMats();toast('Đã xóa thiết bị.')}};
+const mtRow=e=>{const tr=e.target.closest('tr[data-mt]'),d=tr&&MT.get(tr.dataset.mt);if(d)openMt(d)};
+$('#mt-body').addEventListener('click',mtRow);$('#mt-body').addEventListener('keydown',e=>{if(e.key==='Enter')mtRow(e)});
+function shMats(list,desc){
+  return {name:'Thiết bị Mật',title:'SỔ QUẢN LÝ THIẾT BỊ MẬT',sub:subOf(desc),
+    cols:[['STT',6,'c'],['Mã',10,'c'],['Loại thiết bị',16],['Tên, model',22],['Số serial',16],['Số lượng',8,'c'],['Người sử dụng',20],['Chức vụ',16],['Phòng, ban',20],['Ngày bàn giao',12,'c'],['Người bàn giao',18],['Số biên bản',14],['Ngày thu hồi',12,'c'],['Hiện trạng',14,'c'],['Nơi đặt, nơi lưu',18],['Tình trạng',15,'c'],['Ghi chú',22]],
+    rows:list.map((d,i)=>[i+1,d.ma,d.loai,d.ten,d.serial,qty(d),d.nguoiDung,d.chucVu,d.phong,fmt(d.ngayBG),d.nguoiBG,d.soBB,fmt(d.ngayTH),htOf(d),d.viTri,ttOf(d),d.ghiChu]),
+    foot:[`Tổng số: ${list.length} dòng, ${sumQ(list)} chiếc.`]};
+}
+$('#xMt').onclick=()=>{const f=filtMats();xl('so-thiet-bi-mat_'+stamp()+'.xlsx',[shMats(f.list,f.desc)])};
+$('#xMt').insertAdjacentHTML('afterend','<button type="button" class="xpdf" data-pdfof="#xMt">Xuất PDF</button>');
+$('#mt-bak').onclick=()=>{if(!MT.size){toast('Sổ thiết bị Mật còn trống.');return}saveBlob('sao-luu-thiet-bi-mat_'+stamp()+'.json',new Blob([JSON.stringify({app:'so-tay-thiet-bi-mat',ngay:today(),thietBiMat:mts()},null,1)],{type:'application/json'}))};
+$('#mt-res').onclick=()=>$('#mt-file').click();
+$('#mt-file').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;let a;
+  try{const o=JSON.parse(await f.text());if(o.app!=='so-tay-thiet-bi-mat')throw 0;a=o.thietBiMat.filter(x=>x&&x.id&&MTL.includes(x.loai))}catch(_){toast('Tệp không đúng định dạng sao lưu của sổ thiết bị Mật.');return}
+  let n=0;a.forEach(x=>{const id=String(x.id),c=MT.get(id);if(c&&(c.updatedAt||0)>=(Number(x.updatedAt)||0))return;const o={id,createdAt:Number(x.createdAt)||Date.now(),updatedAt:Number(x.updatedAt)||Date.now()};MTF.forEach(k=>{o[k]=String(x[k]??'')});o.soLuong=Math.max(1,Math.round(Number(x.soLuong)||1));MT.set(id,o);n++});
+  if(mtSave()){rMats();toast(`Đã khôi phục ${n}/${a.length} thiết bị; dòng trong sổ mới hơn được giữ nguyên.`)}
+});
 
 /* ---------- nhập thiết bị từ Excel, CSV ---------- */
 async function unzipXlsx(buf){
@@ -1848,7 +2120,7 @@ function parseDelim(txt){
   if(cur||row.length){row.push(cur);rows.push(row)}
   return rows;
 }
-const DI_H=[['id',['id']],['createdAt',['ngày tạo']],['skip',['tt','stt','số tt','cập nhật lần cuối','cập nhật']],['loai',['loại thiết bị','loại','chủng loại','nhóm thiết bị']],['nguoiDung',['người sử dụng','người dùng','cán bộ sử dụng','người quản lý']],['donVi',['đơn vị/phòng ban sử dụng','đơn vị sử dụng','đơn vị','phòng ban']],['viTri',['vị trí đặt','vị trí','nơi đặt','phòng']],['serial',['số serial','serial','s/n','số máy']],['ma',['mã thiết bị','mã tb','mã','ký hiệu']],['ten',['tên thiết bị / nội dung','tên thiết bị','tên, hãng, model','tên','model','hãng']],['soLuong',['số lượng','sl']],['namSD',['năm đưa vào sử dụng','năm sử dụng','năm sd']],['nguon',['nguồn']],['tinhTrang',['tình trạng','trạng thái']],['ngayKT',['ngày kiểm tra gần nhất','ngày kiểm tra','kiểm tra']],['baoHanh',['hết hạn bảo hành','bảo hành']],['ghiChu',['ghi chú','cấu hình','mô tả']]];
+const DI_H=[['id',['id']],['createdAt',['ngày tạo']],['skip',['tt','stt','số tt','cập nhật lần cuối','cập nhật']],['loai',['loại thiết bị','loại','chủng loại','nhóm thiết bị']],['nguoiDung',['người sử dụng','người dùng','cán bộ sử dụng','người quản lý']],['donVi',['đơn vị/phòng ban sử dụng','đơn vị sử dụng','đơn vị','phòng ban']],['viTri',['vị trí đặt','đang dùng tại','vị trí','nơi đặt','phòng']],['serial',['số serial','serial','s/n','số máy']],['ma',['mã thiết bị','mã tb','mã','ký hiệu']],['ten',['tên thiết bị / nội dung','tên thiết bị','tên, hãng, model','tên','model','hãng']],['soLuong',['số lượng','sl']],['namSD',['năm đưa vào sử dụng','năm sử dụng','năm sd']],['nguon',['nguồn']],['hienTrang',['hiện trạng','tình trạng sử dụng']],['noiDungSC',['nội dung sửa chữa']],['ngaySC',['ngày sửa chữa']],['tinhTrang',['tình trạng','trạng thái']],['ngayKT',['ngày kiểm tra gần nhất','ngày kiểm tra','kiểm tra']],['baoHanh',['hết hạn bảo hành','bảo hành']],['ghiChu',['ghi chú','cấu hình','mô tả']]];
 const diN=x=>String(x||'').normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 function diMap(h){const used={},map=[];h.forEach((x,i)=>{const n=diN(x);let f=null;
   for(const [k,ks] of DI_H){if(used[k]&&k!=='skip')continue;if(ks.some(s=>n===s)){f=k;break}}
@@ -1858,8 +2130,9 @@ function diLoai(v){const n=diN(v),c=n.replace(/[^a-z0-9à-ỹđ]/g,'');if(!c)ret
   const ex=LOAI.find(l=>diN(l)===n);if(ex)return ex;
   const R=[[/^(pc|máytính|máytínhđểbàn|maytinh|desktop|cpu|caseb?)/,'Máy tính để bàn (PC)'],[/(laptop|xáchtay|notebook)/,'Máy tính xách tay (laptop)'],[/(mànhình|monitor|lcd)/,'Màn hình máy tính'],[/(máyin|printer|^in$)/,'Máy in'],[/(scan|quét)/,'Máy scan'],[/chuột|mouse/,'Chuột'],[/bànphím|keyboard/,'Bàn phím'],[/(tivi|^tv|smarttv)/,'Tivi'],[/máychiếu|projector/,'Máy chiếu'],[/mànchiếu/,'Màn chiếu'],[/(hộinghịtrựctuyến|camerahội|webcam)/,'Thiết bị hội nghị trực tuyến'],[/^loa/,'Loa'],[/^micro/,'Micro'],[/(âmly|amply)/,'Âm ly'],[/^tủ/,'Tủ'],[/^bàn/,'Bàn'],[/^ghế/,'Ghế']];
   for(const [re,l] of R)if(re.test(c))return l;return ''}
-function diSt(v){const n=diN(v);if(!n)return 'Đang dùng tốt';const ex=DST.find(x=>diN(x)===n);if(ex)return ex;
-  if(/đã thanh lý/.test(n))return 'Đã thanh lý';if(/thanh lý/.test(n))return 'Chờ thanh lý';if(/đang sửa/.test(n))return 'Đang sửa chữa';if(/hỏng|hư|lỗi/.test(n))return 'Hỏng cần sửa';if(/kho|chưa dùng|dự phòng/.test(n))return 'Trong kho';return 'Đang dùng tốt'}
+function diTt(v){const n=diN(v);if(!n)return '';const ex=DST.find(x=>diN(x)===n);if(ex)return ex;const od=Object.keys(DOLD).find(x=>diN(x)===n);if(od)return DOLD[od][0];
+  if(/đã thay/.test(n))return 'Đã thay thế';if(/đang sửa/.test(n))return 'Đang sửa chữa';if(/không (hỏng|hư|lỗi)/.test(n))return 'Hoạt động tốt';if(/thay thế|thay mới/.test(n))return 'Cần thay thế';if(/hỏng|hư|lỗi|không (hoạt động|dùng được|sử dụng được)|cần sửa/.test(n))return 'Hỏng, cần sửa chữa';if(/tốt|bình thường|ổn định/.test(n))return 'Hoạt động tốt';return ''}
+function diHt(v){const n=diN(v);if(!n)return '';if(/đã thanh lý/.test(n))return 'Đã thanh lý';if(/thanh lý/.test(n))return 'Chờ thanh lý';if(/(^|\s)kho($|[\s,.;])|chưa dùng|chưa sử dụng|dự phòng/.test(n))return 'Đang lưu kho';if(/đang (dùng|sử dụng)/.test(n))return 'Đang sử dụng';return ''}
 const xlD=n=>iso(new Date(Date.UTC(1899,11,30)+Math.round(Number(n))*864e5+new Date().getTimezoneOffset()*6e4));
 function diDate(v){const x=String(v||'').trim();if(!x)return '';
   if(/^\d+(\.\d+)?$/.test(x)){const n=Number(x);return n>20000&&n<80000?xlD(n):''}
@@ -1889,7 +2162,7 @@ function diBuild(rows){
     else if(vt&&col('donVi')>=0&&!nd){const m=vt.match(/^\s*([^_\s]{2,8})\s*_\s*(.+)$/);if(m){nd=m[2].trim();vt=pfx[m[1]]||m[1]}else{nd=vt;vt=''}}
     o.viTri=vt;o.nguoiDung=nd?nd.charAt(0).toUpperCase()+nd.slice(1):'';
     o.soLuong=Math.max(1,Math.round(Number(g('soLuong'))||1));o.qty0=g('soLuong')!==''&&Number(g('soLuong'))===0;
-    o.namSD=/^(19|20)\d\d$/.test(g('namSD'))?g('namSD'):'';o.nguon=g('nguon');o.tinhTrang=diSt(g('tinhTrang'));
+    o.namSD=/^(19|20)\d\d$/.test(g('namSD'))?g('namSD'):'';o.nguon=g('nguon');const gt=g('tinhTrang'),gh=g('hienTrang');o.hienTrang=diHt(gh)||diHt(gt)||'Đang sử dụng';o.tinhTrang=diTt(gt)||diTt(gh)||(gt||o.hienTrang!=='Đang sử dụng'?'Chưa ghi':'Hoạt động tốt');o.ngaySC=diDate(g('ngaySC'));o.noiDungSC=g('noiDungSC');
     const a=diFix(diDate(g('ngayKT')),ref&&ref.s),b=diFix(diDate(g('baoHanh')),null);o.ngayKT=a.d;o.baoHanh=b.d;sw+=a.sw+b.sw;
     let gc=g('ghiChu');o.ghiChu=gc;
     o.createdAt=ref?ref.t:Date.now();o.old=!!(o.id&&D.has(o.id));
@@ -1901,7 +2174,7 @@ function diShow(r){
   $('#di-step1').hidden=true;$('#di-step2').hidden=false;$('#di-back').hidden=false;$('#di-err').textContent='';
   const old=DI.filter(o=>o.old).length;$('#di-go').textContent='Thêm '+DI.length+' dòng vào sổ';
   $('#di-info').textContent=`Đọc được ${DI.length} dòng${old?`, trong đó ${old} dòng đã có trong sổ sẽ được cập nhật`:''}. Anh kiểm tra loại, vị trí, tình trạng rồi bấm thêm.`+(r.sw?` Có ${r.sw} ô ngày bị Excel đảo ngày và tháng, em đã đổi lại.`:'')+(r.q0?` ${r.q0} dòng ghi số lượng 0 được tính là 1.`:'')+(r.ignored.length?' Không dùng cột: '+r.ignored.join(', ')+'.':'');
-  $('#di-body').innerHTML=DI.map((o,i)=>`<tr data-i="${i}"${o.old?' class="old"':''}><td><input type="checkbox" checked aria-label="Thêm dòng ${i+1}"></td><td><select class="di-loai">${LOAI.map(l=>`<option${l===o.loai?' selected':''}>${esc(l)}</option>`).join('')}</select></td><td><input class="di-ten" value="${esc(o.ten)}" title="${esc(o.ghiChu)}"></td><td><input class="di-vt" list="places" value="${esc(o.viTri)}"></td><td><input class="di-nd" value="${esc(o.nguoiDung)}"></td><td><input class="di-sl n" type="number" min="1" value="${o.soLuong}"></td><td><select class="di-st">${DST.map(x=>`<option${x===o.tinhTrang?' selected':''}>${esc(x)}</option>`).join('')}</select></td><td><input class="di-kt" type="date" value="${esc(o.ngayKT)}"></td></tr>`).join('');
+  $('#di-body').innerHTML=DI.map((o,i)=>`<tr data-i="${i}"${o.old?' class="old"':''}><td><input type="checkbox" checked aria-label="Thêm dòng ${i+1}"></td><td><select class="di-loai">${LOAI.map(l=>`<option${l===o.loai?' selected':''}>${esc(l)}</option>`).join('')}</select></td><td><input class="di-ten" value="${esc(o.ten)}" title="${esc(o.ghiChu)}"></td><td><input class="di-vt" list="places" value="${esc(o.viTri)}"></td><td><input class="di-nd" value="${esc(o.nguoiDung)}"></td><td><input class="di-sl n" type="number" min="1" value="${o.soLuong}"></td><td><select class="di-ht">${DHT.map(x=>`<option${x===o.hienTrang?' selected':''}>${esc(x)}</option>`).join('')}</select></td><td><select class="di-st">${DST.map(x=>`<option${x===o.tinhTrang?' selected':''}>${esc(x)}</option>`).join('')}</select></td><td><input class="di-kt" type="date" value="${esc(o.ngayKT)}"></td></tr>`).join('');
 }
 function diReset(){$('#di-step1').hidden=false;$('#di-step2').hidden=true;$('#di-back').hidden=true;$('#di-go').textContent='Đọc danh sách';$('#di-err').textContent='';$('#di-go').disabled=false}
 $('#impD').onclick=()=>{if(!ready()){toast('Sổ đang tải, anh chờ giây lát.');return}diReset();$('#di-file').value='';$('#di-text').value='';$('#dDI').showModal()};
@@ -1924,7 +2197,7 @@ $('#fDI').addEventListener('submit',async e=>{
   $('#di-go').disabled=true;let n=0,u=0;
   for(const tr of rows){const o0=DI[+tr.dataset.i],q=c=>tr.querySelector(c).value.trim();
     const base=o0.old?{...D.get(o0.id)}:{id:o0.id||nid(),createdAt:o0.createdAt};
-    const o={...base,ma:o0.ma,loai:q('.di-loai'),ten:q('.di-ten'),serial:o0.serial||base.serial||'',soLuong:Math.max(1,Math.round(Number(q('.di-sl'))||1)),viTri:q('.di-vt'),nguoiDung:q('.di-nd'),namSD:o0.namSD||base.namSD||'',nguon:o0.nguon||base.nguon||'',tinhTrang:q('.di-st'),ngayKT:q('.di-kt'),baoHanh:o0.baoHanh||base.baoHanh||'',ghiChu:o0.ghiChu||base.ghiChu||''};
+    const o={...base,ma:o0.ma,loai:q('.di-loai'),ten:q('.di-ten'),serial:o0.serial||base.serial||'',soLuong:Math.max(1,Math.round(Number(q('.di-sl'))||1)),viTri:q('.di-vt'),nguoiDung:q('.di-nd'),namSD:o0.namSD||base.namSD||'',nguon:o0.nguon||base.nguon||'',tinhTrang:q('.di-st'),hienTrang:q('.di-ht'),ngaySC:o0.ngaySC||base.ngaySC||'',noiDungSC:o0.noiDungSC||base.noiDungSC||'',ngayKT:q('.di-kt'),baoHanh:o0.baoHanh||base.baoHanh||'',ghiChu:o0.ghiChu||base.ghiChu||''};
     if(await put('d',o)){o0.old?u++:n++}}
   $('#di-go').disabled=false;$('#dDI').close();toast([n?'Đã thêm '+n+' thiết bị':'',u?(n?'cập nhật ':'Đã cập nhật ')+u+' thiết bị':''].filter(Boolean).join(', ')+'.');
 });
@@ -1974,9 +2247,11 @@ function rStats(){
   // báo cáo
   const rParts=['Quá hạn','Đến hạn 7 ngày','Còn hạn','Đã nộp','Chưa có hạn'].map(s=>{const it=rs.filter(r=>repSt(r)===s);return {k:add('r:'+s,'Báo cáo định kỳ: '+s,'r',it),label:s,n:it.length,c:RSTC[s]}});
   // thiết bị
-  const dParts=DST.map(s=>{const it=ds.filter(d=>(d.tinhTrang||'Đang dùng tốt')===s);return {k:add('ds:'+s,'Thiết bị: '+s,'d',it),label:s,n:sumQ(it),c:DSTC[s]}});
-  const byD={};ds.forEach(d=>{if(d.tinhTrang==='Đã thanh lý')return;(byD[d.loai||'Khác']=byD[d.loai||'Khác']||[]).push(d)});
-  const dRows=LOAI.filter(l=>byD[l]).map(l=>({k:add('dl:'+l,'Thiết bị: '+l,'d',byD[l]),label:l,n:sumQ(byD[l]),red:sumQ(byD[l].filter(d=>/Hỏng|sửa/.test(d.tinhTrang||'')))}));
+  const dl0=ds.filter(d=>!dGone(d));
+  const dParts=DST.map(s=>{const it=dl0.filter(d=>ttOf(d)===s);return {k:add('ds:'+s,'Tình trạng thiết bị: '+s,'d',it),label:s,n:sumQ(it),c:DSTC[s]}});
+  const hParts=DHT.map(s=>{const it=ds.filter(d=>htOf(d)===s);return {k:add('dh:'+s,'Hiện trạng thiết bị: '+s,'d',it),label:s,n:sumQ(it),c:DHTC[s]}});
+  const byD={};ds.forEach(d=>{if(dGone(d))return;(byD[d.loai||'Khác']=byD[d.loai||'Khác']||[]).push(d)});
+  const dRows=LOAI.filter(l=>byD[l]).map(l=>({k:add('dl:'+l,'Thiết bị: '+l,'d',byD[l]),label:l,n:sumQ(byD[l]),red:sumQ(byD[l].filter(dBad))}));
   const done=ts.filter(t=>t.tinhTrang==='Hoàn thành').length,late=ts.filter(t=>stOf(t)==='Quá hạn').length,onTime=ts.filter(t=>t.tinhTrang==='Hoàn thành'&&t.han&&t.doneAt&&t.doneAt<=t.han).length;
   $('#tk-body').innerHTML=`
   <div class="kpis">
@@ -1984,7 +2259,7 @@ function rStats(){
     <div class="kpi blue"><b>${ts.length?Math.round(done*100/ts.length):0}%</b><span>Đã hoàn thành (${done})</span></div>
     <div class="kpi"><b>${done?Math.round(onTime*100/done):0}%</b><span>Hoàn thành đúng hạn (${onTime})</span></div>
     <div class="kpi red"><b>${late}</b><span>Quá hạn chưa xong</span></div>
-    <div class="kpi"><b>${sumQ(ds.filter(d=>d.tinhTrang!=='Đã thanh lý'))}</b><span>Thiết bị đang quản lý</span></div>
+    <div class="kpi"><b>${sumQ(dl0)}</b><span>Thiết bị đang quản lý</span></div>
   </div>
   <div class="grid2">
     <div class="card"><h2>Nhiệm vụ theo tình trạng</h2>${donut(tsParts,ts.length)}</div>
@@ -1992,7 +2267,8 @@ function rStats(){
     <div class="card"><h2>Theo cơ quan chủ trì</h2>${hbars(cRows,'Phần đỏ: việc quá hạn chưa xong.')}</div>
     <div class="card"><h2>Theo lĩnh vực</h2>${hbars(lRows,'Phần đỏ: việc quá hạn chưa xong.')}</div>
     <div class="card"><h2>Lịch báo cáo định kỳ</h2>${donut(rParts,rs.length)}</div>
-    <div class="card"><h2>Thiết bị theo tình trạng</h2>${donut(dParts,sumQ(ds))}<p class="hint">Tính theo số chiếc.</p></div>
+    <div class="card"><h2>Thiết bị theo hiện trạng</h2>${donut(hParts,sumQ(ds))}<p class="hint">Tính theo số chiếc, gồm cả thiết bị đã thanh lý.</p></div>
+    <div class="card"><h2>Thiết bị theo tình trạng</h2>${donut(dParts,sumQ(dl0))}<p class="hint">Tính theo số chiếc, không gồm thiết bị đã thanh lý.</p></div>
     <div class="card" style="grid-column:1/-1"><h2>Thiết bị theo loại</h2>${hbars(dRows,'Tính theo số chiếc, không gồm thiết bị đã thanh lý. Phần đỏ: hỏng hoặc đang sửa.')}</div>
   </div>`;
   rDetail();
@@ -2003,7 +2279,7 @@ function rDetail(){
   let head,rows;
   if(g.kind==='t'){head='<th>Mã</th><th>Nội dung</th><th>Chủ trì</th><th>Hạn</th><th>Tình trạng</th>';rows=g.items.map(t=>`<tr data-t="${esc(t.id)}" tabindex="0"><td>${esc(t.ma)}</td><td>${esc(t.noiDung)}<small>${esc(t.nguon||'')}</small></td><td>${esc(t.chuTri||'')}</td><td>${esc(fmt(t.han))}</td><td>${stPill(stOf(t))}</td></tr>`)}
   else if(g.kind==='r'){head='<th>Tên báo cáo</th><th>Kỳ</th><th>Gửi</th><th>Hạn kỳ tới</th><th>Tình trạng</th>';rows=g.items.map(r=>`<tr data-r="${esc(r.id)}" tabindex="0"><td>${esc(r.ten)}</td><td>${esc(r.ky)}</td><td>${esc(r.gui||'')}</td><td>${esc(fmt(r.han))}</td><td>${esc(repSt(r))}</td></tr>`)}
-  else{head='<th>Mã</th><th>Loại, tên</th><th>Vị trí, người dùng</th><th>SL</th><th>Tình trạng</th>';rows=g.items.map(d=>`<tr data-d="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc(d.loai)}<small>${esc(d.ten||'')}</small></td><td>${esc(d.viTri||'')}<small>${esc(d.nguoiDung||'')}</small></td><td>${qty(d)}</td><td>${dPill(d.tinhTrang)}</td></tr>`)}
+  else{head='<th>Mã</th><th>Loại, tên</th><th>Người sử dụng</th><th>SL</th><th>Hiện trạng</th><th>Tình trạng</th>';rows=g.items.map(d=>`<tr data-d="${esc(d.id)}" tabindex="0"><td>${esc(d.ma)}</td><td>${esc(d.loai)}<small>${esc(d.ten||'')}</small></td><td>${esc(d.nguoiDung||'')}</td><td>${qty(d)}</td><td>${dHtCell(d)}</td><td>${dPill(ttOf(d))}</td></tr>`)}
   box.innerHTML=`<div class="tools"><div class="f"><h2 style="font-size:22px">${esc(g.title)}</h2><p class="hint" style="margin:4px 0 0">${g.items.length} dòng${g.kind==='d'?', '+sumQ(g.items)+' chiếc':''}. Bấm một dòng để sửa.</p></div><button id="tk-x">Xuất chi tiết ra Excel</button><button id="tk-close">Đóng</button></div>`+(g.items.length?`<table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>`:'<div class="empty">Không có mục nào.</div>');
 }
 $('#tk-y').addEventListener('input',()=>{tkCur='';rStats()});
@@ -2098,9 +2374,9 @@ function shReps(list,desc){
 }
 function shDevs(list,desc){
   list=[...list].sort((a,b)=>LOAI.indexOf(a.loai)-LOAI.indexOf(b.loai)||String(a.ma).localeCompare(String(b.ma)));
-  return {name:'Thiết bị',title:'SỔ THEO DÕI TRANG THIẾT BỊ',sub:subOf(desc),
-    cols:[['STT',6,'c'],['Mã',10,'c'],['Loại thiết bị',24],['Tên, model',24],['Số serial',18],['Số lượng',9,'c'],['Vị trí đặt',20],['Người sử dụng',18],['Năm sử dụng',10,'c'],['Nguồn',16],['Tình trạng',15,'c'],['Kiểm tra gần nhất',12,'c'],['Hết bảo hành',12,'c'],['Ghi chú',24]],
-    rows:list.map((d,i)=>[i+1,d.ma,d.loai,d.ten,d.serial,qty(d),d.viTri,d.nguoiDung,d.namSD?Number(d.namSD):'',d.nguon,d.tinhTrang||'Đang dùng tốt',fmt(d.ngayKT),fmt(d.baoHanh),d.ghiChu]),
+  return {name:'Trang thiết bị',title:'SỔ QUẢN LÝ TRANG THIẾT BỊ',sub:subOf(desc),
+    cols:[['STT',6,'c'],['Mã',10,'c'],['Loại thiết bị',24],['Tên, model',24],['Số serial',18],['Số lượng',9,'c'],['Hiện trạng',14,'c'],['Vị trí đặt',20],['Người sử dụng',18],['Tình trạng',15,'c'],['Ngày sửa chữa, thay thế',12,'c'],['Nội dung sửa chữa, thay thế',22],['Năm sử dụng',10,'c'],['Nguồn',16],['Kiểm tra gần nhất',12,'c'],['Hết bảo hành',12,'c'],['Ghi chú',24]],
+    rows:list.map((d,i)=>[i+1,d.ma,d.loai,d.ten,d.serial,qty(d),htOf(d),d.viTri,d.nguoiDung,ttOf(d),fmt(d.ngaySC),d.noiDungSC,d.namSD?Number(d.namSD):'',d.nguon,fmt(d.ngayKT),fmt(d.baoHanh),d.ghiChu]),
     foot:[`Tổng số: ${list.length} dòng, ${sumQ(list)} chiếc.`]};
 }
 function shSum(sel,tsIn,desc){
@@ -2108,16 +2384,17 @@ function shSum(sel,tsIn,desc){
   const grp=(a,f)=>{const o={};a.forEach(x=>{const k=f(x);(o[k]=o[k]||[]).push(x)});return Object.entries(o).sort((x,y)=>y[1].length-x[1].length)};
   const tRow=([k,it])=>[k,it.length,it.filter(t=>t.tinhTrang==='Hoàn thành').length,it.filter(t=>t.tinhTrang!=='Hoàn thành'&&stOf(t)!=='Quá hạn').length,it.filter(t=>stOf(t)==='Quá hạn').length];
   const tc=[['Nội dung',34],['Tổng',10,'c'],['Hoàn thành',12,'c'],['Đang thực hiện',14,'c'],['Quá hạn',12,'c']];
-  const ROMAN=['I','II','III','IV','V','VI'];
+  const ROMAN=['I','II','III','IV','V','VI','VII'];
   const B=[
     {title:'I. NHIỆM VỤ THEO TÌNH TRẠNG',cols:[['Tình trạng',34],['Số lượng',10,'c'],['Tỷ lệ',12,'c']],rows:['Hoàn thành','Đang làm','Chưa làm','Đề nghị điều chỉnh','Quá hạn'].map(s=>{const n=ts.filter(t=>stOf(t)===s).length;return [s,n,pc(n,ts.length)]}).concat([['Cộng',ts.length,ts.length?'100%':'0%']])},
     {title:'II. NHIỆM VỤ THEO CƠ QUAN CHỦ TRÌ',cols:tc,rows:grp(ts,t=>t.chuTri||'Chưa có chủ trì').map(tRow)},
     {title:'III. NHIỆM VỤ THEO LĨNH VỰC',cols:tc,rows:grp(ts,t=>t.linhVuc||'Chưa chọn lĩnh vực').map(tRow)},
     {title:'IV. LỊCH BÁO CÁO ĐỊNH KỲ',cols:[['Tình trạng',34],['Số lượng',10,'c']],rows:['Quá hạn','Đến hạn 7 ngày','Còn hạn','Đã nộp','Chưa có hạn'].map(s=>[s,rs.filter(r=>repSt(r)===s).length])},
-    {title:'V. TRANG THIẾT BỊ THEO LOẠI (số chiếc)',cols:[['Loại thiết bị',34],['Tổng',10,'c'],['Đang dùng tốt',12,'c'],['Hỏng, đang sửa',14,'c'],['Trong kho',12,'c'],['Chờ thanh lý',12,'c']],rows:LOAI.map(l=>{const it=ds.filter(d=>d.loai===l&&d.tinhTrang!=='Đã thanh lý'),s=x=>sumQ(it.filter(d=>(d.tinhTrang||'Đang dùng tốt')===x));return [l,sumQ(it),s('Đang dùng tốt'),s('Hỏng cần sửa')+s('Đang sửa chữa'),s('Trong kho'),s('Chờ thanh lý')]}).filter(r=>r[1])},
-    {title:'VI. TRANG THIẾT BỊ THEO TÌNH TRẠNG (số chiếc)',cols:[['Tình trạng',34],['Số lượng',10,'c']],rows:DST.map(s=>[s,sumQ(ds.filter(d=>(d.tinhTrang||'Đang dùng tốt')===s))])}
+    {title:'V. TRANG THIẾT BỊ THEO LOẠI (số chiếc)',cols:[['Loại thiết bị',34],['Tổng',10,'c'],['Đang sử dụng',12,'c'],['Đang lưu kho',12,'c'],['Chờ thanh lý',12,'c'],['Hỏng, đang sửa',14,'c'],['Cần thay thế',12,'c']],rows:LOAI.map(l=>{const it=ds.filter(d=>d.loai===l&&!dGone(d)),s=x=>sumQ(it.filter(d=>htOf(d)===x));return [l,sumQ(it),s('Đang sử dụng'),s('Đang lưu kho'),s('Chờ thanh lý'),sumQ(it.filter(dBad)),sumQ(it.filter(d=>ttOf(d)==='Cần thay thế'))]}).filter(r=>r[1])},
+    {title:'VI. TRANG THIẾT BỊ THEO TÌNH TRẠNG (số chiếc, không gồm đã thanh lý)',cols:[['Tình trạng',34],['Số lượng',10,'c']],rows:DST.map(s=>[s,sumQ(ds.filter(d=>!dGone(d)&&ttOf(d)===s))])},
+    {title:'VII. TRANG THIẾT BỊ THEO HIỆN TRẠNG (số chiếc)',cols:[['Hiện trạng',34],['Số lượng',10,'c']],rows:DHT.map(s=>[s,sumQ(ds.filter(d=>htOf(d)===s))])}
   ];
-  const pick=(sel||[0,1,2,3,4,5]).slice().sort().map(i=>B[i]).filter(Boolean).map((b,i)=>({...b,title:ROMAN[i]+'. '+b.title.replace(/^[IVX]+\. /,'')}));
+  const pick=(sel||[0,1,2,3,4,5,6]).slice().sort().map(i=>B[i]).filter(Boolean).map((b,i)=>({...b,title:ROMAN[i]+'. '+b.title.replace(/^[IVX]+\. /,'')}));
   return {name:'Tổng hợp',title:'BẢNG TỔNG HỢP',sub:subOf(desc||''),blocks:pick};
 }
 /* PDF: dựng trang in khổ A4 ngang từ cùng dữ liệu Excel, mở hộp in để anh chọn "Lưu dưới dạng PDF" */
@@ -3016,7 +3293,7 @@ async function gsAuto(){const g=window.sotayG;window.sotayG=null;if(!g||!g.tok||
   if(g.drive===false){gsBtn('Bấm để đồng bộ','err');toast('Anh chưa cho phép truy cập Google Drive, nên sổ chưa đồng bộ. Bấm nút Đồng bộ Drive để cho phép.');return}
   GS.tok=g.tok;GS.exp=g.exp;GS.on=true;try{localStorage.setItem('sotay-gs','1')}catch(e){}await gsSync();gsPoll();if(g.ct)ctAuto(g.tok);if(g.gc){GC.tok=g.tok;GC.exp=g.exp;gcSync(false)}}
 window.sotayOnOpen=()=>{try{$('#who').textContent=(x=>x.ten||x.u||'')(JSON.parse(localStorage.getItem('sotay-khoa')||'{}'))}catch(e){}window.sotayCpInit&&window.sotayCpInit();gsAuto()};
-window.sotayReset=()=>{GS.folder=null;GS.file=null;[T,R,D,E,C,M,P,N,V].forEach(m=>m.clear());loadLocal();render()};
+window.sotayReset=()=>{GS.folder=null;GS.file=null;[T,R,D,E,C,M,P,N,V].forEach(m=>m.clear());loadLocal();mtLoad();render()};
 window.sotayOnLock=()=>{GS.tok=null;GS.exp=0;GS.on=false;clearInterval(GS.poll);if(localStorage.getItem('sotay-gs')==='1')gsBtn('Bấm để đồng bộ','err')};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&GS.on&&GS.tok&&Date.now()<GS.exp-60000)gsPush()});
 if(localStorage.getItem('sotay-gs')==='1')gsBtn('Bấm để đồng bộ','err');
@@ -3148,13 +3425,14 @@ if(localStorage.getItem('sotay-gon')==='1')document.body.classList.add('nav-mini
 $('#ham').onclick=()=>{if(matchMedia('(max-width:800px)').matches){document.body.classList.toggle('nav-open')}else{const m=document.body.classList.toggle('nav-mini');try{localStorage.setItem('sotay-gon',m?'1':'0')}catch(e){}}};
 /* ---------- sự kiện chung ---------- */
 document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-t],[data-r],[data-d],[data-e],[data-c],[data-newday],[data-nop],[data-seed],[data-add]');if(!el)return;
+  const el=e.target.closest('[data-t],[data-r],[data-d],[data-sw],[data-e],[data-c],[data-newday],[data-nop],[data-seed],[data-add]');if(!el)return;
   if(el.dataset.nop){markNop(el.dataset.nop);return}
   if(el.dataset.seed){seed(el.dataset.seed);return}
   if(el.dataset.add){const a=el.dataset.add;a==='t'?openTask():a==='d'?openDev():a==='c'?openCt():a==='m'?openTm():openRep();return}
   if(el.dataset.t){const t=T.get(el.dataset.t);if(t)openTask(t);return}
   if(el.dataset.r){const r=R.get(el.dataset.r);if(r)openRep(r);return}
   if(el.dataset.d){const d=D.get(el.dataset.d);if(d)openDev(d);return}
+  if(el.dataset.sw){const d=D.get(el.dataset.sw);if(d)openSw(d);return}
   if(el.dataset.c){if(e.target.closest('a'))return;const x=C.get(el.dataset.c);if(x)openCt(x);return}
   if(el.dataset.newday){openEv({ngay:el.dataset.newday});return}
   if(el.dataset.e){const x=E.get(el.dataset.e);if(x)openEv(x)}
