@@ -61,7 +61,7 @@ Mỗi nhiệm vụ, mỗi văn bản có thể gắn tệp (tối đa 20 MB mộ
 
 ## Đăng nhập bằng Gmail
 
-Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Bấm nút, chọn Gmail là vào sổ ngay, không cần mật khẩu; sổ tự nối Google Drive của Gmail đó và đồng bộ, nên máy tính và điện thoại dùng chung một sổ. Đăng nhập bằng Gmail khác thì sổ hỏi trước khi chuyển; dữ liệu của Gmail cũ vẫn giữ trên máy và trong Drive của Gmail đó. Có thể đặt mật khẩu dự phòng ở mục Dữ liệu. Khi ứng dụng Google còn ở chế độ thử nghiệm, chỉ các Gmail có trong danh sách người dùng thử đăng nhập được.
+Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Bấm nút, chọn Gmail là vào sổ ngay, không cần mật khẩu; sổ tự nối Google Drive của Gmail đó và đồng bộ, nên máy tính và điện thoại dùng chung một sổ. Gmail đang đồng bộ hiện ở góc trên bên phải và khi bấm nút **Đồng bộ Drive**; bấm **Chọn Gmail khác** (ở đó hoặc ở màn hình đăng nhập) để đổi. Đăng nhập bằng Gmail khác thì sổ hỏi trước khi chuyển; dữ liệu của Gmail cũ vẫn giữ trên máy và trong Drive của Gmail đó. Có thể đặt mật khẩu dự phòng ở mục Dữ liệu. Khi ứng dụng Google còn ở chế độ thử nghiệm, chỉ các Gmail có trong danh sách người dùng thử đăng nhập được.
 
 ## Số điện thoại cá nhân và Ghi chú
 
@@ -71,7 +71,7 @@ Nút "Đồng bộ từ Gmail" đọc danh bạ của Gmail đang đăng nhập 
 
 ## Đồng bộ Google Drive
 
-Bấm nút **Đồng bộ Drive** trên thanh trên cùng và cho phép truy cập. Dữ liệu và tệp đính kèm được lưu vào thư mục "Sổ tay văn phòng - Dữ liệu đồng bộ" trong Google Drive của tài khoản đăng nhập; máy khác đăng nhập cùng tài khoản sẽ thấy cùng dữ liệu. Ứng dụng chỉ có quyền với tệp do chính nó tạo, không đọc được tệp khác trong Drive. Chỉ tài khoản đã được thêm vào danh sách người dùng thử của dự án Google Cloud mới đăng nhập được.
+Bấm nút **Đồng bộ Drive** trên thanh trên cùng, xem hoặc chọn Gmail, bấm **Đồng bộ ngay** và cho phép truy cập. Dữ liệu và tệp đính kèm được lưu vào thư mục "Sổ tay văn phòng - Dữ liệu đồng bộ" trong Google Drive của tài khoản đăng nhập; máy khác đăng nhập cùng tài khoản sẽ thấy cùng dữ liệu. Ứng dụng chỉ có quyền với tệp do chính nó tạo, không đọc được tệp khác trong Drive. Chỉ tài khoản đã được thêm vào danh sách người dùng thử của dự án Google Cloud mới đăng nhập được.
 
 ## Bản quyền
 
