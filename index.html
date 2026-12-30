@@ -619,10 +619,12 @@ a.tep-dl{text-decoration:none}
 
 <section class="view" id="v-zalo">
   <div class="tools">
-    <button class="pri" id="z-open">Mở Zalo</button>
+    <button class="pri" id="z-open">Mở Zalo ở cửa sổ nhỏ</button>
+    <button id="z-tab">Mở Zalo để chia đôi màn hình</button>
     <div class="f"><label for="zq">Tìm người hoặc nhập số điện thoại</label><input id="zq" type="search" placeholder="Họ tên, cơ quan, số điện thoại"></div>
   </div>
-  <p class="hint" style="margin-top:0">Zalo mở ở cửa sổ riêng bên cạnh sổ, vì trang đăng nhập Zalo không chạy được khi nhúng vào trong sổ. Lần đầu anh quét mã QR bằng Zalo trên điện thoại. Không gửi nội dung, tài liệu Mật và sổ thiết bị Mật qua Zalo.</p>
+  <p class="hint" style="margin-top:0"><b>Cửa sổ nhỏ:</b> Zalo nằm sát mép phải màn hình. <b>Chia đôi màn hình (Chrome):</b> bấm nút để mở thẻ Zalo, quay lại thẻ sổ này, rồi bấm chuột phải vào thẻ Zalo, chọn mục tạo chế độ chia đôi với thẻ hiện tại (New split view with current tab). Zalo và sổ nằm cạnh nhau trong một cửa sổ. Sau đó bấm nút Zalo cạnh tên ai thì mở ngay ở khung Zalo đó.</p>
+  <p class="hint">Lần đầu anh quét mã QR bằng Zalo trên điện thoại. Không gửi nội dung, tài liệu Mật và sổ thiết bị Mật qua Zalo.</p>
   <div id="z-num"></div>
   <div id="z-empty"></div>
   <table class="stack" id="z-table">
@@ -3164,11 +3166,16 @@ function bdParse(v){v=String(v||'').trim();if(!v)return '';let m;
   return ''}
 const bdFmt=b=>{if(!b)return '';const [y,m,d]=b.replace(/^--/,'x-').split('-');return d+'/'+m+(y&&y!=='x'?'/'+y:'')};
 function bdNext(b){if(!b)return null;const p=b.replace(/^--/,'x-').split('-'),m=+p[1],d=+p[2],t=pd(today());let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);return {date:iso(n),days:Math.round((n-t)/864e5),age:p[0]!=='x'&&/^\d{4}$/.test(p[0])?n.getFullYear()-(+p[0]):null}}
-const zaloA=n=>{const d=telD(n);return /^0\d{9}$/.test(d)?`<a href="https://zalo.me/${d}" target="_blank" rel="noopener">Zalo</a>`:''};
-/* ---------- Zalo: mở cửa sổ riêng, vì trang đăng nhập Zalo không chạy khi nhúng iframe ---------- */
-function zaloWin(){
-  const w=Math.min(1000,Math.round(screen.availWidth*.6)),h=screen.availHeight-80,l=(screen.availLeft||0)+screen.availWidth-w;
-  window.open('https://chat.zalo.me/','_blank',`popup,noopener,width=${w},height=${h},left=${l},top=${screen.availTop||0}`)}
+const zaloA=n=>{const d=telD(n);return /^0\d{9}$/.test(d)?`<a href="https://zalo.me/${d}" target="_blank" rel="noopener" data-zalo>Zalo</a>`:''};
+/* ---------- Zalo: dùng chung một cửa sổ (hoặc một thẻ) cho mọi người liên hệ. Không nhúng iframe vì trang đăng nhập Zalo không hiện mã QR.
+   Phải giữ opener thì mới dùng lại được cửa sổ đã mở. Trên điện thoại để liên kết mở thẳng ứng dụng Zalo. ---------- */
+const ZKEY='sotay-zalo-kieu',zaloKieu=()=>{try{return localStorage.getItem(ZKEY)==='the'?'the':'cuaso'}catch(e){return 'cuaso'}};
+function zaloGo(url,kieu){
+  if(kieu){try{localStorage.setItem(ZKEY,kieu)}catch(e){}}else kieu=zaloKieu();
+  let f='';if(kieu==='cuaso'){const w=Math.max(480,Math.round(screen.availWidth*.38)),h=screen.availHeight-60;f=`popup,width=${w},height=${h},left=${(screen.availLeft||0)+screen.availWidth-w},top=${screen.availTop||0}`}
+  const z=window.open(url,kieu==='the'?'sotay_zalo_the':'sotay_zalo',f);
+  if(z)z.focus();else toast('Trình duyệt chặn cửa sổ Zalo, anh cho phép cửa sổ bật lên của trang này rồi bấm lại.')}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-zalo]');if(!a||e.ctrlKey||e.shiftKey||e.metaKey||matchMedia('(max-width:800px),(pointer:coarse)').matches)return;e.preventDefault();zaloGo(a.href)});
 function rZalo(){
   const raw=$('#zq').value,q=diN(raw),qd=/^[\d\s.+()-]+$/.test(raw.trim())?telD(raw):'',seen=new Set(),all=[];
   [...cts().map(c=>({ten:c.hoTen,dv:[c.chucVu,c.donVi].filter(Boolean).join(', '),so:[c.dienThoai,c.dienThoai2]})),...pss().map(x=>({ten:x.hoTen,dv:x.coQuan||x.nhom||'',so:[x.dienThoai,x.dienThoai2]}))].forEach(x=>{
@@ -3180,7 +3187,7 @@ function rZalo(){
   $('#z-body').innerHTML=list.map(x=>`<tr><td><b>${esc(x.ten)}</b></td><td>${esc(x.dv)}</td><td>${telA(x.n)}</td><td><div class="pact" style="margin:0">${zaloA(x.n)}</div></td></tr>`).join('');
   $('#z-count').textContent=ready()&&all.length?`Hiện ${list.length}/${all.length} người có số di động. Người chưa dùng Zalo bằng số này thì Zalo sẽ báo không tìm thấy.`:'';
 }
-$('#z-open').onclick=zaloWin;$('#zq').addEventListener('input',rZalo);
+$('#z-open').onclick=()=>zaloGo('https://chat.zalo.me/','cuaso');$('#z-tab').onclick=()=>zaloGo('https://chat.zalo.me/','the');$('#zq').addEventListener('input',rZalo);
 function filtPs(){const q=diN($('#pq').value),g=$('#pg').value;
   const list=pss().filter(x=>(!g||(x.nhom||'Khác')===g)&&(!q||diN([x.hoTen,x.dienThoai,x.dienThoai2,x.coQuan,x.ghiChu,x.email].join(' ')).includes(q)||(q.replace(/\D/g,'').length>=3&&telD(x.dienThoai+' '+x.dienThoai2).includes(q.replace(/\D/g,'')))));
   list.sort((a,b)=>(b.sao===true)-(a.sao===true)||String(a.hoTen).localeCompare(String(b.hoTen),'vi'));return list}
