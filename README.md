@@ -67,6 +67,8 @@ Màn hình đăng nhập có nút "Đăng nhập bằng Gmail". Bấm nút, ch�
 
 Mục "Số điện thoại cá nhân" là danh bạ riêng (khác Danh bạ cơ quan): thêm, sửa, xóa từng số; nhập cả danh bạ từ tệp vCard (.vcf), Google CSV (xuất ở contacts.google.com) hoặc Excel; số trùng được cập nhật; có nút gọi, nhắn tin, Zalo; ngày sinh sắp tới hiện ở Tổng quan. Mục "Ghi chú" ghi nhanh việc cần nhớ, có nhãn, màu, ghim, ngày cần nhớ, ô đánh dấu việc ([ ]), và chuyển ghi chú thành nhiệm vụ. Cả hai mục nằm trong bản sao lưu và đồng bộ Drive.
 
+Mục "Zalo" mở Zalo Web ở cửa sổ riêng và mở trò chuyện theo số di động trong hai danh bạ (liên kết zalo.me). Không nhúng khung chat vào sổ: đã thử ngày 30/12/2026, trang đăng nhập Zalo trong iframe không hiện mã QR nên không đăng nhập được.
+
 Nút "Đồng bộ từ Gmail" đọc danh bạ của Gmail đang đăng nhập (quyền chỉ đọc), hiện danh sách để chọn rồi thêm vào; số đã có được bổ sung số phụ, không ghi đè. Có thể bật "tự lấy thêm số mới" mỗi lần đăng nhập bằng Gmail; số đã xóa trong sổ không bị thêm lại. Cần bật People API trong dự án Google Cloud của ứng dụng (một lần).
 
 ## Đồng bộ Google Drive

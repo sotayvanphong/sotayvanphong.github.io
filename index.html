@@ -317,6 +317,7 @@ a.tep-dl{text-decoration:none}
     <a href="#thiet-bi-mat" title="Quản lý thiết bị Mật"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></svg><span>Quản lý thiết bị Mật</span></a>
     <a href="#danh-ba" title="Danh bạ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5z"/><path d="M5 3v18M3 7h4M3 12h4M3 17h4"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg><span>Danh bạ</span></a>
     <a href="#so-dien-thoai" title="Số điện thoại cá nhân"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M11 18h2"/></svg><span>Số điện thoại cá nhân</span></a>
+    <a href="#zalo" title="Zalo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4z"/><path d="M9 7.5h6l-6 5h6"/></svg><span>Zalo</span></a>
     <a href="#ghi-chu" title="Ghi chú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/></svg><span>Ghi chú</span></a>
     <a href="#van-ban" title="Văn bản"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/><path d="M8 13h8M8 17h5"/><path d="M8 9h3"/></svg><span>Văn bản</span></a>
     <a href="#mau-van-ban" title="Mẫu văn bản"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg><span>Mẫu văn bản</span></a>
@@ -614,6 +615,21 @@ a.tep-dl{text-decoration:none}
     <tbody id="p-body"></tbody>
   </table>
   <p class="hint" id="p-count"></p>
+</section>
+
+<section class="view" id="v-zalo">
+  <div class="tools">
+    <button class="pri" id="z-open">Mở Zalo</button>
+    <div class="f"><label for="zq">Tìm người hoặc nhập số điện thoại</label><input id="zq" type="search" placeholder="Họ tên, cơ quan, số điện thoại"></div>
+  </div>
+  <p class="hint" style="margin-top:0">Zalo mở ở cửa sổ riêng bên cạnh sổ, vì trang đăng nhập Zalo không chạy được khi nhúng vào trong sổ. Lần đầu anh quét mã QR bằng Zalo trên điện thoại. Không gửi nội dung, tài liệu Mật và sổ thiết bị Mật qua Zalo.</p>
+  <div id="z-num"></div>
+  <div id="z-empty"></div>
+  <table class="stack" id="z-table">
+    <thead><tr><th>Họ tên</th><th>Cơ quan, đơn vị</th><th>Điện thoại</th><th>Zalo</th></tr></thead>
+    <tbody id="z-body"></tbody>
+  </table>
+  <p class="hint" id="z-count"></p>
 </section>
 
 <section class="view" id="v-ghi-chu">
@@ -1468,7 +1484,7 @@ async function initStore(){
 }
 
 /* ---------- định tuyến ---------- */
-const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','thiet-bi-mat','tham-muu','danh-ba','so-dien-thoai','ghi-chu','van-ban','mau-van-ban','du-lieu'];
+const VIEWS=['tong-quan','lich-cong-tac','nhiem-vu','lich-bao-cao','thong-ke','thiet-bi','thiet-bi-mat','tham-muu','danh-ba','so-dien-thoai','zalo','ghi-chu','van-ban','mau-van-ban','du-lieu'];
 let view='tong-quan';
 function route(){
   if(location.hash.startsWith('#tm-nhap=')){tmPending=tmFromHash(location.hash.slice(9));history.replaceState(null,'','#tham-muu')}
@@ -1509,6 +1525,7 @@ function render(){
   else if(view==='du-lieu')rData();
   else if(view==='tham-muu')rTm();
   else if(view==='so-dien-thoai')rPs();
+  else if(view==='zalo')rZalo();
   else if(view==='ghi-chu')rNotes();
   else if(view==='van-ban')rVb();
   $('#agencies').innerHTML=agencies().map(a=>`<option value="${esc(a)}">`).join('');
@@ -3012,7 +3029,7 @@ function rCts(){
   $('#c-table').style.display=none||!ready()?'none':'';
   let html='',cur=null;
   list.forEach(c=>{const g=c.nhom||'Khác';if(g!==cur){html+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`;cur=g}
-    html+=`<tr data-c="${esc(c.id)}" tabindex="0"><td><b>${esc(c.hoTen)}</b><small>${esc(c.chucVu||'')}</small></td><td>${esc(c.donVi||'')}</td><td>${telA(c.dienThoai)}${c.dienThoai2?'<br>'+telA(c.dienThoai2):''}</td><td>${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</td><td>${esc(c.ghiChu||'')}</td></tr>`});
+    html+=`<tr data-c="${esc(c.id)}" tabindex="0"><td><b>${esc(c.hoTen)}</b><small>${esc(c.chucVu||'')}</small></td><td>${esc(c.donVi||'')}</td><td>${telA(c.dienThoai)}${c.dienThoai2?'<br>'+telA(c.dienThoai2):''}${zaloA(c.dienThoai)||zaloA(c.dienThoai2)?`<div class="pact">${zaloA(c.dienThoai)||zaloA(c.dienThoai2)}</div>`:''}</td><td>${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</td><td>${esc(c.ghiChu||'')}</td></tr>`});
   $('#c-body').innerHTML=html;
   $('#c-count').textContent=ready()&&C.size?`Hiện ${list.length}/${C.size} liên hệ. Bấm tên để sửa, bấm số để gọi trên điện thoại.`:'';
 }
@@ -3148,6 +3165,22 @@ function bdParse(v){v=String(v||'').trim();if(!v)return '';let m;
 const bdFmt=b=>{if(!b)return '';const [y,m,d]=b.replace(/^--/,'x-').split('-');return d+'/'+m+(y&&y!=='x'?'/'+y:'')};
 function bdNext(b){if(!b)return null;const p=b.replace(/^--/,'x-').split('-'),m=+p[1],d=+p[2],t=pd(today());let n=new Date(t.getFullYear(),m-1,d);if(n<t)n=new Date(t.getFullYear()+1,m-1,d);return {date:iso(n),days:Math.round((n-t)/864e5),age:p[0]!=='x'&&/^\d{4}$/.test(p[0])?n.getFullYear()-(+p[0]):null}}
 const zaloA=n=>{const d=telD(n);return /^0\d{9}$/.test(d)?`<a href="https://zalo.me/${d}" target="_blank" rel="noopener">Zalo</a>`:''};
+/* ---------- Zalo: mở cửa sổ riêng, vì trang đăng nhập Zalo không chạy khi nhúng iframe ---------- */
+function zaloWin(){
+  const w=Math.min(1000,Math.round(screen.availWidth*.6)),h=screen.availHeight-80,l=(screen.availLeft||0)+screen.availWidth-w;
+  window.open('https://chat.zalo.me/','_blank',`popup,noopener,width=${w},height=${h},left=${l},top=${screen.availTop||0}`)}
+function rZalo(){
+  const raw=$('#zq').value,q=diN(raw),qd=/^[\d\s.+()-]+$/.test(raw.trim())?telD(raw):'',seen=new Set(),all=[];
+  [...cts().map(c=>({ten:c.hoTen,dv:[c.chucVu,c.donVi].filter(Boolean).join(', '),so:[c.dienThoai,c.dienThoai2]})),...pss().map(x=>({ten:x.hoTen,dv:x.coQuan||x.nhom||'',so:[x.dienThoai,x.dienThoai2]}))].forEach(x=>{
+    const n=x.so.find(v=>zaloA(v));if(!n)return;const k=telD(n)+diN(x.ten);if(seen.has(k))return;seen.add(k);all.push({...x,n})});
+  const list=all.filter(x=>!q||(qd?telD(x.n).includes(qd):diN(x.ten+' '+x.dv).includes(q))).sort((a,b)=>String(a.ten).localeCompare(String(b.ten),'vi'));
+  $('#z-num').innerHTML=qd&&zaloA(qd)?`<p>Mở trò chuyện với số <b>${esc(qd)}</b>: <span class="pact" style="display:inline-flex;margin:0">${zaloA(qd)}</span></p>`:'';
+  $('#z-empty').innerHTML=!ready()?loadingRow():!all.length?'<div class="empty">Chưa có số di động nào trong Danh bạ và Số điện thoại cá nhân. Anh thêm số ở hai mục đó, hoặc nhập thẳng số vào ô trên.</div>':'';
+  $('#z-table').style.display=ready()&&list.length?'':'none';
+  $('#z-body').innerHTML=list.map(x=>`<tr><td><b>${esc(x.ten)}</b></td><td>${esc(x.dv)}</td><td>${telA(x.n)}</td><td><div class="pact" style="margin:0">${zaloA(x.n)}</div></td></tr>`).join('');
+  $('#z-count').textContent=ready()&&all.length?`Hiện ${list.length}/${all.length} người có số di động. Người chưa dùng Zalo bằng số này thì Zalo sẽ báo không tìm thấy.`:'';
+}
+$('#z-open').onclick=zaloWin;$('#zq').addEventListener('input',rZalo);
 function filtPs(){const q=diN($('#pq').value),g=$('#pg').value;
   const list=pss().filter(x=>(!g||(x.nhom||'Khác')===g)&&(!q||diN([x.hoTen,x.dienThoai,x.dienThoai2,x.coQuan,x.ghiChu,x.email].join(' ')).includes(q)||(q.replace(/\D/g,'').length>=3&&telD(x.dienThoai+' '+x.dienThoai2).includes(q.replace(/\D/g,'')))));
   list.sort((a,b)=>(b.sao===true)-(a.sao===true)||String(a.hoTen).localeCompare(String(b.hoTen),'vi'));return list}
